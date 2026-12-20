@@ -140,6 +140,9 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]){background:var(--alerta-claro);border-color:var(--alerta-borde)}
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]){background:var(--peligro-claro);border-color:var(--peligro-borde)}
 
+/* el componente invisible de cookies no debe ocupar espacio (evita saltos al cambiar de página) */
+[data-testid="stElementContainer"]:has(iframe[title*="cookie_controller"]){position:absolute;width:0;height:0;overflow:hidden;margin:0}
+
 /* ================================================================ página de Inicio (menú + vista previa) */
 .ci-cab{display:flex;align-items:center;gap:14px;margin:0 0 .3rem}
 .ci-logo{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:15px;background:var(--primario);color:#fff;box-shadow:0 10px 24px rgba(200,16,46,.28)}
@@ -151,9 +154,6 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 .ci-eleccion{font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--azul);margin:0 0 .4rem}
 
 [data-testid="stMainBlockContainer"]:has(.ci-cab){max-width:1560px;padding:2.8rem 2.5rem .6rem}
-@media(max-height:730px){[data-testid="stMainBlockContainer"]:has(.ci-cab){zoom:.92}}
-@media(max-height:670px){[data-testid="stMainBlockContainer"]:has(.ci-cab){zoom:.85}}
-@media(max-height:610px){[data-testid="stMainBlockContainer"]:has(.ci-cab){zoom:.78}}
 /* tarjetas del menú (izquierda) */
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca){background:#fff;border:1px solid var(--borde);border-radius:12px;
   box-shadow:var(--sombra);padding:1rem 1.2rem;gap:.35rem}
@@ -178,9 +178,9 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 
 /* panel de vista previa (derecha) */
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-panelm){background:linear-gradient(180deg,#fff,#f7f9fc);border:1px solid var(--borde);border-radius:22px;
-  box-shadow:0 10px 40px rgba(20,35,60,.08);padding:1rem 1.2rem;gap:.45rem}
+  box-shadow:0 10px 40px rgba(20,35,60,.08);padding:1.1rem 1.3rem;gap:.55rem;height:calc(100vh - 6rem);min-height:470px;max-height:720px;overflow:hidden}
 .ci-eyebrow{font-size:13px;color:var(--texto-2);margin:0}
-.stApp .ci-ptit{font-size:24px;margin:0 0 .3rem;padding:0;letter-spacing:-.02em}
+.stApp .ci-ptit{font-size:28px;margin:0 0 .5rem;padding:0;letter-spacing:-.02em}
 [class*="st-key-pv_"] button{padding:.25rem .8rem;min-height:2rem;font-size:12.5px;border-radius:6px;white-space:nowrap}
 [class*="st-key-pv_"]{width:auto!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-panelm) [data-testid="stHorizontalBlock"]{gap:.4rem;flex-wrap:wrap;
@@ -195,33 +195,33 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 .ci-bloque{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:8px}
 .ci-flecha{display:grid;place-items:center;color:var(--primario)}
 .ci-flecha svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.ci-mini{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:8px 11px;display:flex;flex-direction:column;gap:5px;min-height:0;box-shadow:0 1px 2px rgba(20,35,60,.04)}
-.ci-etq{font-size:11px;font-weight:700;color:var(--primario);letter-spacing:.03em;text-transform:uppercase}
+.ci-mini{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0;box-shadow:0 1px 2px rgba(20,35,60,.04)}
+.ci-etq{font-size:12px;font-weight:700;color:var(--primario);letter-spacing:.03em;text-transform:uppercase}
 .ci-chips{display:flex;flex-wrap:wrap;gap:5px}
-.ci-chips i{font-style:normal;font-size:10px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--fondo);border:1px solid var(--borde);color:var(--texto-2)}
+.ci-chips i{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--fondo);border:1px solid var(--borde);color:var(--texto-2)}
 .ci-chips i.on{background:var(--primario-claro);border-color:var(--primario-borde);color:var(--primario)}
 .ci-campo{display:flex;align-items:center;gap:8px}
 .ci-campo b{flex:none;width:34%;height:7px;border-radius:4px;background:var(--azul)}
-.ci-campo span{flex:1;height:12px;border-radius:4px;background:var(--fondo);border:1px solid var(--borde)}
+.ci-campo span{flex:1;height:16px;border-radius:4px;background:var(--fondo);border:1px solid var(--borde)}
 .ci-doc{display:flex;gap:10px;align-items:center}
-.ci-doc em{font-style:normal;display:grid;place-items:center;flex:none;width:28px;height:34px;border-radius:3px;background:var(--azul-claro);border:1px solid var(--azul-borde);color:var(--azul);font-size:9px;font-weight:700}
+.ci-doc em{font-style:normal;display:grid;place-items:center;flex:none;width:34px;height:42px;border-radius:3px;background:var(--azul-claro);border:1px solid var(--azul-borde);color:var(--azul);font-size:9px;font-weight:700}
 .ci-lineas{display:flex;flex-direction:column;gap:5px;flex:1}
-.ci-lineas b,.ci-lineas span{display:block;height:6px;border-radius:4px;background:#d6dde6}
+.ci-lineas b,.ci-lineas span{display:block;height:7px;border-radius:4px;background:#d6dde6}
 .ci-lineas b{background:var(--azul);width:62%}
 .ci-lineas span.c{width:66%}
-.ci-lee{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:10.5px;font-weight:600;color:var(--primario);background:var(--primario-claro);border:1px solid var(--primario-borde);border-radius:999px;padding:2px 9px}
+.ci-lee{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:12px;font-weight:600;color:var(--primario);background:var(--primario-claro);border:1px solid var(--primario-borde);border-radius:999px;padding:2px 9px}
 .ci-lee svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ci-fila{display:grid;grid-template-columns:1fr 44px 44px;gap:4px;font-size:10.5px;color:var(--texto-2);align-items:center;padding-bottom:2px;border-bottom:1px solid var(--borde)}
-.ci-fila.h{font-weight:700;color:var(--azul);font-size:11px}
+.ci-fila{display:grid;grid-template-columns:1fr 44px 44px;gap:4px;font-size:12.5px;color:var(--texto-2);align-items:center;padding-bottom:4px;border-bottom:1px solid var(--borde)}
+.ci-fila.h{font-weight:700;color:var(--azul);font-size:12px}
 .ci-fila u{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--texto)}
-.ci-ok{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ok);margin-top:auto}
+.ci-ok{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--ok);margin-top:auto}
 .ci-ok svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .ci-sep{border:0;border-top:1px solid var(--borde);margin:0!important;height:0}
 .ci-sep+.ci-bloque{margin-top:.5rem}
 .ci-sep{margin-top:.5rem!important}
-.ci-pasos{list-style:none;margin:.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}
-.stApp .ci-pasos li{display:flex;gap:7px;align-items:flex-start;font-size:11.5px;line-height:1.3;color:var(--texto)}
-.ci-pasos li b{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--azul-claro);color:var(--azul);font-size:10px;font-weight:700}
+.ci-pasos{list-style:none;margin:.8rem 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.stApp .ci-pasos li{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;line-height:1.35;color:var(--texto)}
+.ci-pasos li b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--azul-claro);color:var(--azul);font-size:11.5px;font-weight:700}
 
 /* vista previa del informe: hojas A4 en miniatura */
 .ci-hojas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -243,7 +243,36 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 .ci-pie{margin-top:auto;font-size:8.5px;color:var(--texto-3);display:flex;justify-content:space-between}
 .ci-pdf{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fff;background:var(--primario);border-radius:4px;padding:2px 8px;align-self:flex-start}
 
-@media(max-width:959px){.ci-pasos{grid-template-columns:1fr}.ci-bloque{grid-template-columns:1fr}.ci-flecha{transform:rotate(90deg)}.ci-hojas{grid-template-columns:1fr 1fr}}
+
+/* animaciones al cambiar de vista (cada vista tiene su propia animación para que se repita) */
+@keyframes ciA{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ciB{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ciC{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ci-v-simple{animation:ciA .45s ease both}.ci-v-lector{animation:ciB .45s ease both}.ci-v-informe{animation:ciC .45s ease both}
+@keyframes ciH1{from{opacity:0;transform:translate(-40px,30px) rotate(-6deg)}to{opacity:1;transform:rotate(-2deg)}}
+@keyframes ciH2{from{opacity:0;transform:translate(-60px,20px) rotate(0)}to{opacity:1;transform:rotate(2.5deg)}}
+@keyframes ciH3{from{opacity:0;transform:translate(-80px,10px) rotate(2deg)}to{opacity:1;transform:rotate(6deg)}}
+/* informe: hojas apiladas */
+.ci-inf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
+.ci-pila{position:relative;height:340px;margin-left:6px}
+.ci-pg{position:absolute;width:60%;height:300px;background:#fff;border:1px solid var(--borde);border-radius:6px;box-shadow:0 8px 22px rgba(20,35,60,.13);padding:12px 13px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.ci-pg.p1{left:0;top:34px;z-index:3;transform:rotate(-2deg);animation:ciH1 .6s .25s ease both}
+.ci-pg.p2{left:17%;top:16px;z-index:2;transform:rotate(2.5deg);animation:ciH2 .6s .12s ease both}
+.ci-pg.p3{left:34%;top:0;z-index:1;transform:rotate(6deg);animation:ciH3 .6s ease both}
+.ci-pg .t{font-size:12px;font-weight:700;color:var(--azul);line-height:1.25}
+.ci-pg .t small{display:block;font-size:10px;font-weight:500;color:var(--texto-3)}
+.ci-pg .banda{height:5px;border-radius:3px;background:var(--primario);width:30%}
+.ci-pg .fl{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--texto-2);border-bottom:1px solid var(--borde);padding-bottom:3px}
+.ci-pg .fl.t2{font-weight:700;color:var(--azul);background:var(--azul-claro);border:0;padding:3px 5px;border-radius:3px}
+.ci-pg .fl u{text-decoration:none;font-variant-numeric:tabular-nums;color:var(--texto)}
+.ci-pg .ci-barras{height:70px}
+.ci-sello{position:absolute;right:2%;bottom:6px;z-index:5;display:inline-flex;align-items:center;gap:6px;background:var(--primario);color:#fff;font-weight:700;font-size:12px;padding:6px 12px;border-radius:6px;box-shadow:0 6px 16px rgba(200,16,46,.3)}
+.ci-lado h3{font-size:15px!important;margin:0 0 .5rem!important}
+.ci-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stApp .ci-lista li{display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--texto)}
+.ci-lista li svg{flex:none;width:18px;height:18px;padding:3px;border-radius:50%;background:var(--ok-claro);stroke:var(--ok);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+@media(max-width:959px){.ci-inf{grid-template-columns:1fr}.ci-bloque{grid-template-columns:1fr}.ci-flecha{transform:rotate(90deg)}.ci-hojas{grid-template-columns:1fr 1fr}}
 """
 
 _I = {  # íconos de línea
@@ -284,55 +313,51 @@ def _pasos(*t):
     return '<ol class="ci-pasos">' + "".join(f"<li><b>{i}</b><span>{x}</span></li>" for i, x in enumerate(t, 1)) + "</ol>"
 
 
-def _bloque_simple():
-    return f"""<div class="ci-bloque">
+def _vista_simple():
+    return f"""<div class="ci-vista ci-v-simple"><div class="ci-bloque">
       <div class="ci-mini"><span class="ci-etq">Tipo de operación</span>
         <div class="ci-chips"><i class="on">Venta</i><i>Compra</i><i>Gasto</i><i>Honorarios</i><i>Planilla</i></div>
         <span class="ci-etq">Datos</span>
         <div class="ci-campo"><b></b><span></span></div><div class="ci-campo"><b></b><span></span></div><div class="ci-campo"><b></b><span></span></div></div>
       <span class="ci-flecha">{_svg("flecha")}</span>{_asiento()}</div>
       {_pasos("Elige la operación: venta, compra, gasto, planilla y más.", "Llena los datos: documento, moneda, monto e impuesto.",
-              "La app arma el asiento y tú lo registras.")}"""
+              "La app arma el asiento y tú lo registras.")}</div>"""
 
 
-def _bloque_lector():
-    return f"""<div class="ci-bloque">
+def _vista_lector():
+    return f"""<div class="ci-vista ci-v-lector"><div class="ci-bloque">
       <div class="ci-mini"><span class="ci-etq">Documento</span>
         <div class="ci-doc"><em>PDF</em><div class="ci-lineas"><b></b><span></span><span class="c"></span></div></div>
         <span class="ci-lee">{_svg("chispa")}La IA lee el documento</span>
         <div class="ci-lineas"><span></span><span class="c"></span></div></div>
       <span class="ci-flecha">{_svg("flecha")}</span>{_asiento("Asiento propuesto")}</div>
       {_pasos("Sube facturas, boletas, recibos o vouchers.", "La IA lee cada documento y propone el asiento.",
-              "Revisas, corriges si hace falta y registras.")}"""
-
-
-def _vista_simple():
-    return _bloque_simple() + '<hr class="ci-sep">' + _bloque_lector()
+              "Revisas, corriges si hace falta y registras.")}</div>"""
 
 
 def _vista_informe():
-    return f"""<div class="ci-hojas">
-      <div class="ci-hoja"><span class="banda"></span><span class="t">Informe de situación financiera<small>Tu empresa · todos los periodos</small></span>
-        <span class="t" style="font-size:9.5px">Contenido</span>
-        <span class="li">Situación financiera</span><span class="li">Estado de resultados</span><span class="li">Indicadores</span>
-        <span class="li">Cuentas por cobrar y pagar</span><span class="li">Conclusiones</span>
-        <span class="ci-pie"><span>Página 1</span><span>Laboratorio Contable</span></span></div>
-      <div class="ci-hoja"><span class="t">Estado de Situación Financiera<small>Activo, pasivo y patrimonio</small></span>
-        <span class="fl t2"><span>Activo corriente</span><u>35,754</u></span><span class="fl"><span>Efectivo</span><u>8,200</u></span>
-        <span class="fl"><span>Por cobrar</span><u>27,554</u></span><span class="fl t2"><span>Pasivo</span><u>14,986</u></span>
-        <span class="fl"><span>Por pagar</span><u>11,818</u></span><span class="fl"><span>Impuestos</span><u>3,168</u></span>
-        <span class="fl t2"><span>Patrimonio</span><u>20,768</u></span>
-        <span class="ci-pie"><span>Página 2</span><span>Laboratorio Contable</span></span></div>
-      <div class="ci-hoja"><span class="t">Resultados e indicadores<small>Evolución mensual</small></span>
-        <div class="ci-barras"><i style="height:48%"></i><i class="r" style="height:20%"></i><i style="height:82%"></i><i class="r" style="height:34%"></i><i style="height:64%"></i><i class="r" style="height:27%"></i></div>
-        <div class="ci-kpis"><div>Ventas netas<b>30,300</b></div><div>Resultado<b>17,600</b></div><div>Liquidez<b>2.4</b></div><div>Margen<b>58%</b></div></div>
-        <span class="ci-pie"><span>Página 3</span><span>Laboratorio Contable</span></span></div></div>
-      {_pasos("Elige el periodo: todo o un mes.", "Ve el informe en pantalla, con situación financiera, resultados e indicadores.",
-              '<span class="ci-pdf">PDF</span> Descárgalo para compartirlo con tu contador.')}"""
+    return f"""<div class="ci-vista ci-v-informe"><div class="ci-inf">
+      <div class="ci-pila">
+        <div class="ci-pg p3"><span class="t">Resultados e indicadores<small>Evolución mensual</small></span>
+          <div class="ci-barras"><i style="height:48%"></i><i class="r" style="height:20%"></i><i style="height:82%"></i><i class="r" style="height:34%"></i><i style="height:64%"></i><i class="r" style="height:27%"></i></div>
+          <div class="ci-kpis"><div>Ventas netas<b>30,300</b></div><div>Resultado<b>17,600</b></div></div></div>
+        <div class="ci-pg p2"><span class="t">Estado de Resultados<small>Del periodo</small></span>
+          <span class="fl"><span>Ventas</span><u>30,300</u></span><span class="fl"><span>Costo de ventas</span><u>-12,700</u></span>
+          <span class="fl t2"><span>Utilidad bruta</span><u>17,600</u></span><span class="fl"><span>Gastos</span><u>-3,100</u></span><span class="fl t2"><span>Resultado</span><u>14,500</u></span></div>
+        <div class="ci-pg p1"><span class="banda"></span><span class="t">Estado de Situación Financiera<small>Activo, pasivo y patrimonio</small></span>
+          <span class="fl t2"><span>Activo corriente</span><u>35,754</u></span><span class="fl"><span>Efectivo</span><u>8,200</u></span><span class="fl"><span>Por cobrar</span><u>27,554</u></span>
+          <span class="fl t2"><span>Pasivo</span><u>14,986</u></span><span class="fl"><span>Por pagar</span><u>11,818</u></span><span class="fl"><span>Impuestos</span><u>3,168</u></span>
+          <span class="fl t2"><span>Patrimonio</span><u>20,768</u></span></div>
+        <span class="ci-sello">{_svg("informe")} PDF</span></div>
+      <div class="ci-lado"><h3>Qué incluye el informe</h3>
+        <ul class="ci-lista"><li>{_svg("check")}Estado de Situación Financiera</li><li>{_svg("check")}Estado de Resultados</li>
+          <li>{_svg("check")}Indicadores y evolución mensual</li><li>{_svg("check")}Cuentas por cobrar y por pagar</li><li>{_svg("check")}Conclusiones de la situación</li></ul>
+        {_pasos("Elige el periodo: todo o un mes.", "Míralo en pantalla.", "Descárgalo en PDF para tu contador.")}</div></div></div>"""
 
 
 VISTAS = {
     "simple": ("Así funciona el registro", "Modo simple en acción", _vista_simple),
+    "lector": ("Así funciona el lector", "Lector de facturas", _vista_lector),
     "informe": ("Así se ve el informe", "Generador de informes financieros", _vista_informe),
 }
 
@@ -367,13 +392,13 @@ def inicio(elegir):
                  elegir, prev == "simple", "Usar el modo simple →")
         _tarjeta("lector", 2, "factura", True, "Segunda forma", "Lector de facturas",
                  "Subes la factura y la IA la lee por ti: identifica el tipo de documento, los importes y propone el asiento.",
-                 elegir, False, "Usar el lector de facturas →")
+                 elegir, prev == "lector", "Usar el lector de facturas →")
     with der:
         with st.container():
             titulo, _, vista = VISTAS[prev]
-            st.markdown(_plano(f"""<div class="ci-panelm"></div><p class="ci-eyebrow">Vista previa interactiva</p>
+            st.markdown(_plano(f"""<div class="ci-panelm"></div>
               <h2 class="ci-ptit">{titulo}</h2>"""), unsafe_allow_html=True)
-            tabs = st.columns(2)
+            tabs = st.columns(3)
             for c, (k, (_, nombre, _f)) in zip(tabs, VISTAS.items()):
                 c.button(nombre, key=f"pv_{k}" + ("__on" if k == prev else ""), on_click=_ver, args=(k,))
             st.markdown(_plano(vista()), unsafe_allow_html=True)
