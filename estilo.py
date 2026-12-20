@@ -10,6 +10,8 @@ Uso en app.py:
     estilo.aplicar()                      # justo después de st.set_page_config(...)
     estilo.inicio(ir, simple_listo=True)  # dentro de la página «Inicio»
 """
+import time
+
 import streamlit as st
 
 COLORES = {  # paleta (también sirve para los gráficos)
@@ -150,7 +152,7 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 .stApp .ci-cab h1{font-size:clamp(30px,3.2vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0;padding:0;color:var(--azul)!important;white-space:nowrap}
 .ci-cab h1 span.rojo{color:var(--primario)}
 .ci-cab h1 [data-testid="stHeaderActionElements"]{display:none}
-.stApp .ci-lema{font-size:16.5px;color:var(--texto-2);margin:.1rem 0 .9rem;max-width:520px;line-height:1.45}
+.stApp .ci-lema{font-size:13.5px;color:var(--texto-2);margin:.1rem 0 .9rem;max-width:520px;line-height:1.45}
 .ci-eleccion{font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--azul);margin:0 0 .4rem}
 
 [data-testid="stMainBlockContainer"]:has(.ci-cab){max-width:1560px;padding:2.8rem 2.5rem .6rem}
@@ -173,7 +175,7 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 .ci-tit{flex:1;min-width:0}
 .ci-tit small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primario)}
 .stApp .ci-tit h2{font-size:20px;margin:0;padding:0;line-height:1.2}
-.stApp .ci-desc{font-size:14px;color:var(--texto-2);line-height:1.4;margin:.2rem 0 .8rem!important}
+.stApp .ci-desc{font-size:12.5px;color:var(--texto-2);line-height:1.4;margin:.2rem 0 .8rem!important}
 .ci-adicional{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--azul);margin:1rem 0 .6rem}
 
 /* panel de vista previa (derecha) */
@@ -363,7 +365,12 @@ VISTAS = {
 
 
 def _ver(vista):
+    """Clic en una pestaña: se muestra esa vista y se detiene el cambio automático."""
     st.session_state["ci_prev"] = vista
+    st.session_state["ci_auto"] = False
+
+
+SEGUNDOS = 3  # cada cuántos segundos cambia sola la vista previa
 
 
 def _tarjeta(clave, num, icono, rojo, etiqueta, titulo, desc, elegir, activa, texto_boton):
@@ -380,25 +387,37 @@ def inicio(elegir):
     `elegir("simple" | "lector")` guarda la elección y sigue con el alta de la empresa."""
     if st.session_state.get("ci_prev") not in VISTAS:
         st.session_state["ci_prev"] = "simple"
-    prev = st.session_state["ci_prev"]
     izq, der = st.columns([4, 6], gap="large")
     with izq:
         st.markdown(_plano(f"""<div class="ci-cab"><span class="ci-logo">{_svg("logo")}</span>
           <h1>Laboratorio <span class="rojo">Contable</span></h1></div>
-          <p class="ci-lema">Contabilidad automática con IA. Elige cómo quieres registrar tus operaciones.</p>
+          <p class="ci-lema">Contabilidad automática con IA. Elige cómo registrar tus operaciones.</p>
           <p class="ci-eleccion">Dos formas de trabajar</p>"""), unsafe_allow_html=True)
         _tarjeta("simple", 1, "lapiz", False, "Primera forma", "Modo simple",
-                 "Sin subir archivos. Registras cada operación llenando sus datos: documento, moneda, monto e impuesto. La app arma el asiento.",
-                 elegir, prev == "simple", "Usar el modo simple →")
+                 "Sin subir archivos: llenas los datos de cada operación y la app arma el asiento.",
+                 elegir, False, "Usar el modo simple →")
         _tarjeta("lector", 2, "factura", True, "Segunda forma", "Lector de facturas",
-                 "Subes la factura y la IA la lee por ti: identifica el tipo de documento, los importes y propone el asiento.",
-                 elegir, prev == "lector", "Usar el lector de facturas →")
+                 "Subes la factura y la IA la lee: identifica el documento, los importes y propone el asiento.",
+                 elegir, False, "Usar el lector de facturas →")
     with der:
-        with st.container():
-            titulo, _, vista = VISTAS[prev]
-            st.markdown(_plano(f"""<div class="ci-panelm"></div>
-              <h2 class="ci-ptit">{titulo}</h2>"""), unsafe_allow_html=True)
-            tabs = st.columns(3)
-            for c, (k, (_, nombre, _f)) in zip(tabs, VISTAS.items()):
-                c.button(nombre, key=f"pv_{k}" + ("__on" if k == prev else ""), on_click=_ver, args=(k,))
-            st.markdown(_plano(vista()), unsafe_allow_html=True)
+        st.session_state["ci_fresh"] = True
+        st.session_state.setdefault("ci_auto", True)
+        st.fragment(run_every=SEGUNDOS)(_panel)()
+
+
+def _panel():
+    """Panel de vista previa. Cambia solo cada pocos segundos hasta que la persona hace clic en una pestaña."""
+    orden = list(VISTAS)
+    if st.session_state.pop("ci_fresh", False):
+        st.session_state["ci_t0"] = time.time()        # empieza a contar desde que se abre el Inicio
+        st.session_state["ci_prev"] = orden[0]
+    elif st.session_state.get("ci_auto", True):         # la vista depende del tiempo transcurrido (no se salta ni repite)
+        st.session_state["ci_prev"] = orden[int((time.time() - st.session_state.get("ci_t0", time.time())) // SEGUNDOS) % len(orden)]
+    prev = st.session_state["ci_prev"]
+    with st.container():
+        titulo, _, vista = VISTAS[prev]
+        st.markdown(_plano(f"""<div class="ci-panelm"></div><h2 class="ci-ptit">{titulo}</h2>"""), unsafe_allow_html=True)
+        tabs = st.columns(3)
+        for c, (k, (_, nombre, _f)) in zip(tabs, VISTAS.items()):
+            c.button(nombre, key=f"pv_{k}" + ("__on" if k == prev else ""), on_click=_ver, args=(k,))
+        st.markdown(_plano(vista()), unsafe_allow_html=True)
