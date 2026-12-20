@@ -567,8 +567,11 @@ def revisar(owner, emp, p, d):
     ok_cuadre, td, th = ia.validar_asiento(d["asiento"])
     etiqueta = f"{d['archivo_nombre']} — {d['tipo']} · {d['tipo_comprobante']} {d['serie']}-{d['numero']} · {money(d['total'], SIM(emp, p))}"
     with st.expander(("✅ " if ok_cuadre and not d["alertas"] else "⚠️ ") + etiqueta, expanded=True):
-        for a in d["alertas"]:
-            st.warning(a)
+        if d["alertas"]:
+            with st.container(key=f"obs_{d['id']}"):            # botón amarillo que despliega todas las observaciones
+                with st.expander(f"⚠️ Observaciones ({len(d['alertas'])})", expanded=False):
+                    for a in d["alertas"]:
+                        st.markdown(f"- {a}")
         c1, c2, c3, c4 = st.columns([1, 1, 1, 2])
         fecha = c1.text_input("Fecha (AAAA-MM-DD)", d["fecha"], key=f"f_{d['id']}")
         tipos = ["compra", "venta", "planilla", "honorarios", "otro"]

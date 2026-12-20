@@ -142,6 +142,15 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 [data-testid="stPlotlyChart"]{background:#fff;border:1px solid var(--borde);border-radius:6px;box-shadow:var(--sombra);padding:6px 8px}
 [data-testid="stVerticalBlockBorderWrapper"]{border-radius:8px}
 
+/* ---------------------------------------------------------------- observaciones: botón amarillo desplegable */
+[class*="st-key-obs_"] [data-testid="stExpander"] details{background:var(--alerta-claro);border:1px solid var(--alerta-borde);border-radius:6px;box-shadow:none}
+[class*="st-key-obs_"] [data-testid="stExpander"] summary{padding:.45rem .9rem;font-weight:600}
+[class*="st-key-obs_"] [data-testid="stExpander"] summary *{color:var(--alerta)!important;font-size:13.5px}
+[class*="st-key-obs_"] [data-testid="stExpander"] summary:hover{background:#ffeccc}
+[class*="st-key-obs_"] [data-testid="stExpander"] details[open] summary{border-bottom:1px solid var(--alerta-borde)}
+[class*="st-key-obs_"] [data-testid="stExpander"] li,[class*="st-key-obs_"] [data-testid="stExpander"] p{font-size:13.5px;color:var(--texto)}
+[class*="st-key-obs_"] [data-testid="stExpander"] ul{margin:.2rem 0;padding-left:1.2rem}
+
 /* ---------------------------------------------------------------- avisos */
 [data-testid="stAlertContainer"]{border-radius:6px;border:1px solid var(--azul-borde);background:var(--azul-claro)}
 [data-testid="stAlertContainer"] p{color:var(--texto)}
