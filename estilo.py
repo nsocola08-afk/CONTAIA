@@ -21,6 +21,7 @@ _CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 :root{
+  color-scheme:light only;
   --primario:#c8102e; --primario-osc:#a00c24; --primario-claro:#fdecee; --primario-borde:#f2b9c2;
   --azul:#1e3a5f; --azul-osc:#152a46; --azul-claro:#eaf0f7; --azul-borde:#c9d6e6;
   --texto:#1b2b40; --texto-2:#4a5a6e; --texto-3:#7d8a9a; --borde:#e1e6ed; --fondo:#f6f8fb;
@@ -92,6 +93,21 @@ _CSS = """
 [data-testid^="stBaseButton-secondary"]:hover{background:var(--azul-claro);border-color:var(--azul)}
 [data-testid^="stBaseButton-secondary"]:disabled{background:#fff;border-color:var(--borde)}
 [data-testid^="stBaseButton-secondary"]:disabled *{color:#a7b1bd!important}
+
+/* ---------------------------------------------------------------- siempre en modo claro (aunque el navegador esté en modo oscuro) */
+html,body,.stApp{color-scheme:light only!important}
+input,textarea,[data-baseweb="input"] *,[data-baseweb="base-input"] *,[data-baseweb="textarea"] *,[data-baseweb="select"] *{
+  background-color:#fff!important;color:var(--texto)!important;-webkit-text-fill-color:var(--texto)}
+input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-text-fill-color:var(--texto-3)}
+[data-baseweb="popover"] *,[data-baseweb="menu"] *,[data-baseweb="calendar"] *{background-color:#fff;color:var(--texto)}
+[data-baseweb="menu"] li:hover,[data-baseweb="menu"] [aria-selected="true"],[role="option"]:hover{background-color:var(--azul-claro)!important}
+[data-testid="stFileUploaderDropzone"] *{color:var(--texto-2)!important}
+[data-testid="stFileUploaderDropzone"]{background:var(--azul-claro)!important}
+[data-testid="stFileUploaderDropzone"] button{background:#fff!important}
+[data-testid="stTooltipIcon"] svg,[data-testid="stTooltipHoverTarget"] svg{color:var(--texto-3)!important}
+[data-testid="stCheckbox"] label *,[data-testid="stRadio"] label *,[data-testid="stToggle"] label *{color:var(--texto)}
+[data-testid="stMetricValue"],[data-testid="stMarkdownContainer"] *{-webkit-text-fill-color:initial}
+[data-testid="stCode"] pre,[data-testid="stCode"] code{background:#f1f4f8!important;color:var(--texto)!important}
 
 /* ---------------------------------------------------------------- campos */
 [data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"],[data-baseweb="select"] > div{

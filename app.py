@@ -19,6 +19,13 @@ import estilo
 import operaciones as ops
 import paises
 
+# Siempre en modo claro, aunque el navegador esté en modo oscuro (por si el config.toml no se carga)
+for _k, _v in {"theme.base": "light", "theme.primaryColor": "#c8102e", "theme.backgroundColor": "#f6f8fb",
+               "theme.secondaryBackgroundColor": "#ffffff", "theme.textColor": "#1b2b40"}.items():
+    try:
+        st._config.set_option(_k, _v)
+    except Exception:  # noqa: BLE001
+        pass
 st.set_page_config(page_title="Laboratorio Contable", layout="wide")
 COOKIE = "contaia_id"
 estilo.aplicar()  # diseño visual (colores, botones, formas) tomado de Laboratorio NIIF
