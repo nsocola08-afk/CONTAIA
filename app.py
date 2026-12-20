@@ -390,7 +390,10 @@ def pg_registrar(owner, emp, p, docs):
     local, imp_n, plan = emp["moneda"], p["impuesto"], dict(p["plan"])
     if st.session_state.pop("reg_ok", False):
         st.success("Asiento generado. Revísalo abajo, en «Por revisar», y pulsa Registrar.")
-    tipo_op = st.selectbox("Tipo de operación", ops.TIPOS, key="reg_tipo")
+    tipos = [ops.IA] + [t for t in ops.TIPOS if t != ops.IA]          # el registro inteligente va primero
+    tipo_op = st.selectbox("Tipo de operación", tipos, key="reg_tipo",
+                           format_func=lambda t: "Registro inteligente" if t == ops.IA else t)
+    estilo.insignia_ia()
     if tipo_op == ops.IA:
         registro_ia(owner, emp, p, n)
         st.divider()
@@ -1011,7 +1014,7 @@ modo = emp.get("modo") or "lector"
 docs = db.listar(owner)
 pend = sum(1 for d in docs if d["estado"] == "pendiente")
 
-entrada = ("registrar", "✍️ Registrar operación", pg_registrar) if modo == "simple" else ("subir", "⬆️ Subir documentos", pg_subir)
+entrada = ("registrar", "Registrar operación", pg_registrar) if modo == "simple" else ("subir", "Subir documentos", pg_subir)
 LIBROS = {"compras": "Registro de Compras", "ventas": "Registro de Ventas", "planillas": "Planillas",
           "impuestos": f"{p['impuesto']} y tributos", "diario": "Libro Diario", "docs": "Documentos"}
 RUTAS = {"dash": pg_dashboard, "eeff": pg_eeff, entrada[0]: entrada[2], "analisis": pg_analisis, "config": pg_config,
@@ -1042,19 +1045,19 @@ with st.sidebar:
         st.button(etiqueta, key=f"nav_{clave}", type="primary" if pag == clave else "secondary", width="stretch",
                   on_click=ir, args=(clave,))
 
-    nav("dash", "📊 Dashboard")
-    nav("eeff", "📑 Estados financieros")
+    nav("dash", "Dashboard")
+    nav("eeff", "Estados financieros")
     nav(entrada[0], entrada[1])
     en_libros = pag in LIBROS
-    st.button("📚 Libros auxiliares " + ("▾" if en_libros else "▸"), key="nav_libros", type="primary" if en_libros else "secondary",
+    st.button("Libros auxiliares " + ("▾" if en_libros else "▸"), key="nav_libros", type="primary" if en_libros else "secondary",
               width="stretch", on_click=ir_libros)
     if en_libros:
         for clave, etiqueta in LIBROS.items():
             st.button(etiqueta, key=f"sub_{clave}" + ("__activo" if pag == clave else ""), width="stretch", on_click=ir, args=(clave,))
-    nav("analisis", "🔎 Análisis de cuenta")
-    nav("config", "⚙️ Configuración")
+    nav("analisis", "Análisis de cuenta")
+    nav("config", "Configuración")
     if pend:
-        st.warning(f"Tienes {pend} {'operación(es)' if modo == 'simple' else 'documento(s)'} por revisar en «{entrada[1][2:].strip()}».")
+        st.warning(f"Tienes {pend} {'operación(es)' if modo == 'simple' else 'documento(s)'} por revisar en «{entrada[1]}».")
 
 if pag in LIBROS:
     st.caption(f"Libros auxiliares › {LIBROS[pag]}")

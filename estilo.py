@@ -315,9 +315,36 @@ def _svg(nombre):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true">{_I[nombre]}</svg>'
 
 
+ICONOS_MENU = {  # íconos propios (línea) del menú lateral; la clave es el key del botón de navegación
+    "nav_dash": "<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>",
+    "nav_eeff": "<path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5'/><path d='M9 17v-3M12 17v-5M15 17v-2'/>",
+    "nav_registrar": "<path d='M12 20h9'/><path d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",
+    "nav_subir": "<path d='M12 16V4'/><path d='M7 9l5-5 5 5'/><path d='M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3'/>",
+    "nav_libros": "<path d='M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z'/><path d='M4 19.5A2.5 2.5 0 0 0 6.5 22H19'/><path d='M9 8h6'/>",
+    "nav_analisis": "<circle cx='11' cy='11' r='7'/><path d='M21 21l-4.3-4.3'/><path d='M8 13v-2M11 13V8M14 13v-3'/>",
+    "nav_config": "<path d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0'/><circle cx='16' cy='6' r='2'/><circle cx='10' cy='12' r='2'/><circle cx='18' cy='18' r='2'/>",
+}
+
+
+_CSS_JS = ".st-key-ci_js_ia{position:absolute;height:0;overflow:hidden}"
+
+
+def _css_iconos():
+    from urllib.parse import quote
+    reglas = []
+    for clave, trazo in ICONOS_MENU.items():
+        svg = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' "
+               f"stroke-linecap='round' stroke-linejoin='round'>{trazo}</svg>")
+        url = "url(\"data:image/svg+xml," + quote(svg, safe="/:=' ") + "\")"
+        reglas.append(f'[data-testid="stSidebar"] .st-key-{clave} button p::before{{content:"";display:inline-block;width:18px;height:18px;'
+                      f'margin-right:11px;vertical-align:-3.5px;background:currentColor;-webkit-mask:{url} center/contain no-repeat;'
+                      f'mask:{url} center/contain no-repeat}}')
+    return "\n".join(reglas)
+
+
 def aplicar():
     """Inyecta el diseño. Llamar una vez por ejecución, justo después de st.set_page_config."""
-    st.markdown(f"<style>{_CSS}</style>", unsafe_allow_html=True)
+    st.markdown(f"<style>{_CSS}\n{_css_iconos()}\n{_CSS_JS}</style>", unsafe_allow_html=True)
 
 
 def _asiento(titulo="Asiento contable"):
@@ -439,3 +466,46 @@ def _panel():
         for c, (k, (_, nombre, _f)) in zip(tabs, VISTAS.items()):
             c.button(nombre, key=f"pv_{k}" + ("__on" if k == prev else ""), on_click=_ver, args=(k,))
         st.markdown(_plano(vista()), unsafe_allow_html=True)
+
+
+_JS_IA = """
+<script>
+(function(){
+  var P = window.parent, D = P.document;
+  if (P.__ciIA) { try { P.__ciIA.disconnect(); } catch(e){} }
+  var CSS = '.ci-ia{display:inline-block;margin-left:9px;padding:1px 7px;border-radius:3px;background:#c8102e;color:#fff;'
+          + 'font:600 10px/16px Poppins,sans-serif;letter-spacing:.06em;vertical-align:1px}'
+          + '.ci-ia-flot{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;margin:0}';
+  if (!D.getElementById('ci-ia-css')) { var st = D.createElement('style'); st.id = 'ci-ia-css'; st.textContent = CSS; D.head.appendChild(st); }
+  var TXT = 'Registro inteligente';
+  function badge(cls){ var s = D.createElement('span'); s.className = cls; s.textContent = 'IA'; return s; }
+  function pasar(){
+    D.querySelectorAll('[role=option] [data-item-hl]').forEach(function(el){
+      if (el.textContent.trim() === TXT && !el.querySelector('.ci-ia')) el.appendChild(badge('ci-ia'));
+    });
+    D.querySelectorAll('input[role=combobox]').forEach(function(inp){
+      var g = inp.parentElement, ya = g.querySelector('.ci-ia-flot');
+      if (inp.value === TXT) {
+        if (!ya) {
+          var cs = P.getComputedStyle(inp), c = D.createElement('canvas').getContext('2d');
+          c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+          var b = badge('ci-ia ci-ia-flot');
+          b.style.left = (parseFloat(cs.paddingLeft) + c.measureText(TXT).width + 9) + 'px';
+          if (P.getComputedStyle(g).position === 'static') g.style.position = 'relative';
+          g.appendChild(b);
+        }
+      } else if (ya) ya.remove();
+    });
+  }
+  var mo = new P.MutationObserver(pasar); mo.observe(D.body, {childList:true, subtree:true, attributes:true, attributeFilter:['value']});
+  P.__ciIA = mo; pasar(); setInterval(pasar, 600);
+})();
+</script>
+"""
+
+
+def insignia_ia():
+    """Pone una etiqueta roja pequeña «IA» junto a «Registro inteligente» en el selector de tipo de operación."""
+    import streamlit.components.v1 as components
+    with st.container(key="ci_js_ia"):
+        components.html(_JS_IA, height=0)
