@@ -15,65 +15,13 @@ import analisis as an
 import contabilidad as cont
 import informe
 import db
+import estilo
 import operaciones as ops
 import paises
 
 st.set_page_config(page_title="REDContable IA", layout="wide")
 COOKIE = "contaia_id"
-ESTILO = """
-<style>
-.block-container{padding-top:3.4rem}
-[data-testid=stMetricValue]{font-size:1.5rem}
-/* Botones: bloques sólidos y rectangulares */
-.stButton>button, .stDownloadButton>button, .stFormSubmitButton>button, [data-testid="stFileUploaderDropzone"] button{
-  border-radius:0 !important; box-shadow:none !important; font-weight:600 !important; letter-spacing:.2px;
-  padding:.6rem 1.3rem !important; min-height:2.7rem; border:0 !important;
-  background:#dde4ee !important; color:#1f3a5f !important; transition:background .15s;}
-.stButton>button:hover, .stDownloadButton>button:hover, .stFormSubmitButton>button:hover,
-[data-testid="stFileUploaderDropzone"] button:hover{background:#c9d4e4 !important; color:#14284a !important;}
-button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-primaryFormSubmit"]{
-  background:#1f3a5f !important; color:#fff !important;}
-button[data-testid="stBaseButton-primary"]:hover, button[data-testid="stBaseButton-primaryFormSubmit"]:hover{background:#2c4f80 !important; color:#fff !important;}
-.stButton>button:disabled{background:#e9edf3 !important; color:#9aa5b5 !important}
-/* Zona de subir archivos: bloque sólido */
-[data-testid="stFileUploaderDropzone"]{
-  border-radius:0 !important; border:0 !important; background:#e8edf5 !important; padding:2.2rem 1.5rem !important;}
-/* Campos y paneles rectangulares */
-[data-baseweb="input"], [data-baseweb="select"]>div, [data-baseweb="textarea"], .stTextInput input,
-[data-testid="stExpander"], [data-testid="stForm"], [data-testid="stTable"], [data-testid="stDataFrame"], [data-testid="stAlertContainer"]{
-  border-radius:0 !important;}
-/* Menú lateral: bloques sólidos */
-[data-testid="stSidebar"]{background:#f1f4f8}
-[data-testid="stSidebar"] [data-testid="stRadioGroup"]{gap:.3rem}
-[data-testid="stSidebar"] [data-testid="stRadioGroup"]>div{width:100%}
-[data-testid="stSidebar"] label[data-testid="stRadioOption"]{
-  display:flex; width:100%; box-sizing:border-box; border:0; border-radius:0; padding:.65rem .9rem;
-  background:#dde4ee; cursor:pointer; transition:background .15s;}
-[data-testid="stSidebar"] label[data-testid="stRadioOption"]>div>div:first-child{display:none}
-[data-testid="stSidebar"] label[data-testid="stRadioOption"]:hover{background:#c9d4e4}
-[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"]{background:#1f3a5f}
-[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] *{color:#fff !important}
-[data-testid="stVerticalBlockBorderWrapper"]{border-radius:0 !important}
-/* Selector de estado financiero: botones rectangulares */
-[data-testid="stButtonGroup"] button{border-radius:0 !important; box-shadow:none !important; border:0 !important;
-  background:#dde4ee !important; color:#1f3a5f !important; font-weight:600 !important; padding:.55rem 1.2rem !important;}
-[data-testid="stButtonGroup"] button:hover{background:#c9d4e4 !important;}
-[data-testid="stButtonGroup"] button[aria-checked="true"], [data-testid="stButtonGroup"] button[aria-pressed="true"],
-[data-testid="stButtonGroup"] button[kind="segmented_controlActive"]{background:#1f3a5f !important; color:#fff !important;}
-/* Navegación lateral: botones alineados a la izquierda y submenú */
-[data-testid="stSidebar"] .stButton>button{justify-content:flex-start; text-align:left}
-[data-testid="stSidebar"] .stButton button div, [data-testid="stSidebar"] .stButton button p{justify-content:flex-start; text-align:left !important; width:100%}
-[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:.4rem}
-[data-testid="stSidebar"] [class*="st-key-sub_"] button{background:#eef2f8 !important; font-size:.85rem; min-height:2.2rem;
-  padding:.35rem .9rem .35rem 1.9rem !important}
-[data-testid="stSidebar"] [class*="st-key-sub_"] button:hover{background:#dde4ee !important}
-[data-testid="stSidebar"] [class*="__activo"] button{background:#4a6fa5 !important; color:#fff !important}
-/* La barra superior de Streamlit conserva su estilo */
-[data-testid="stHeader"] button, [data-testid="stToolbar"] button{
-  background:transparent !important; min-height:0; padding:.25rem .5rem !important;}
-</style>
-"""
-st.markdown(ESTILO, unsafe_allow_html=True)
+estilo.aplicar()  # diseño visual (colores, botones, formas) tomado de Laboratorio NIIF
 
 
 # ------------------------------------------------------------------ identificar a la persona (sin cuenta)
@@ -123,7 +71,7 @@ def normalizar_id(texto):
     return re.sub(r"[^0-9A-Z]", "", (texto or "").upper())
 
 
-MARCA = '<span style="color:#d62828">RED</span>Contable IA'
+MARCA = '<span style="color:#c8102e">RED</span>Contable IA'
 
 
 def procesar_logo(archivo):
@@ -146,27 +94,10 @@ MODOS = {"lector": "Lector de facturas", "simple": "Modo simple"}
 
 
 def elegir_modo():
-    """Primera pantalla: cómo se van a registrar las operaciones."""
-    st.markdown(f"# Bienvenido a {MARCA}", unsafe_allow_html=True)
-    st.subheader("¿Cómo quieres trabajar?")
-    st.caption("Los dos modos usan los mismos reportes. Puedes cambiar de modo después en Configuración.")
-    c1, c2 = st.columns(2)
-    with c1:
-        with st.container(border=True):
-            st.markdown("### ✍️ Modo simple")
-            st.write("Sin importar archivos. Tú registras cada operación (venta, compra, gasto, planilla…) llenando sus datos: "
-                     "documento, moneda, tipo de cambio, monto e impuesto. La app arma el asiento.")
-            if st.button("Usar el modo simple", key="modo_simple", type="primary"):
-                st.session_state.modo_sel = "simple"
-                st.rerun()
-    with c2:
-        with st.container(border=True):
-            st.markdown("### 📷 Lector de facturas")
-            st.write("Subes facturas, boletas, planillas o vouchers (PDF o foto). La IA los lee, los clasifica y propone el asiento. "
-                     "Tú revisas y registras.")
-            if st.button("Usar el lector de facturas", key="modo_lector", type="primary"):
-                st.session_state.modo_sel = "lector"
-                st.rerun()
+    """Primera pantalla (Inicio): cómo se van a registrar las operaciones. El diseño está en estilo.inicio()."""
+    def elegir(modo):
+        st.session_state.modo_sel = modo
+    estilo.inicio(elegir)
 
 
 def bienvenida(owner):
@@ -337,8 +268,8 @@ def pg_dashboard(owner, emp, p, docs):
         meses = sorted(df_all["mes"].unique())
         v = [-cont.saldo(df_all[df_all["mes"] == m], g["ventas"]) for m in meses]
         k = [cont.saldo(df_all[df_all["mes"] == m], g["costo"] + g["servicios"] + g["personal"] + g["otros_gastos"]) for m in meses]
-        fig = go.Figure([go.Bar(x=meses, y=v, name="Ventas", marker_color="#2f7d5b"),
-                         go.Bar(x=meses, y=k, name="Compras y gastos", marker_color="#c46a5a")])
+        fig = go.Figure([go.Bar(x=meses, y=v, name="Ventas", marker_color=estilo.COLORES["azul"]),
+                         go.Bar(x=meses, y=k, name="Compras y gastos", marker_color=estilo.COLORES["rojo"])])
         fig.update_xaxes(type="category")
         fig.update_layout(barmode="group", title="Ventas vs. compras y gastos por mes", height=340, margin=dict(t=50, b=20),
                           legend=dict(orientation="h", y=-0.2))
@@ -348,7 +279,7 @@ def pg_dashboard(owner, emp, p, docs):
               "Depreciación": er["depreciacion"]}
     gastos = {k: v for k, v in gastos.items() if v > 0}
     if gastos:
-        fig = go.Figure(go.Pie(labels=list(gastos), values=list(gastos.values()), hole=0.55))
+        fig = go.Figure(go.Pie(labels=list(gastos), values=list(gastos.values()), hole=0.55, marker=dict(colors=estilo.COLORES["serie"])))
         fig.update_layout(title="Composición de gastos", height=340, margin=dict(t=50, b=20))
         col2.plotly_chart(fig, width="stretch")
     st.subheader("Últimos documentos")
@@ -943,7 +874,7 @@ def con_total(df, cols, nombre_col):
 
 
 def grafico_barras(nombres, valores, titulo):
-    fig = go.Figure(go.Bar(x=nombres, y=valores, marker_color="#1f3a5f"))
+    fig = go.Figure(go.Bar(x=nombres, y=valores, marker_color=estilo.COLORES["azul"]))
     fig.update_layout(title=titulo, height=320, margin=dict(t=50, b=20), bargap=0.6)
     st.plotly_chart(fig, width="stretch")
 
@@ -1041,7 +972,7 @@ def pg_analisis(owner, emp, p, docs):
         tabla(m[["Fecha", "Cuenta", "Documento", "Tercero", "Detalle", c_debe, c_haber, "Saldo"]].round(2))
     with tabs[2]:
         m = an.mayor(mov, signo, "Todas")
-        fig = go.Figure(go.Scatter(x=m["fecha"], y=m["saldo"], mode="lines+markers", line=dict(color="#1f3a5f")))
+        fig = go.Figure(go.Scatter(x=m["fecha"], y=m["saldo"], mode="lines+markers", line=dict(color=estilo.COLORES["azul"])))
         fig.update_layout(title=f"Evolución – {cfg['saldo'].lower()}", height=340, margin=dict(t=50, b=20))
         fig.update_xaxes(type="category")
         st.plotly_chart(fig, width="stretch")
