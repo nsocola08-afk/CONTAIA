@@ -79,7 +79,9 @@ _CSS = """
 [data-testid="stButtonGroup"] button{border-radius:4px!important;border:1px solid var(--azul-borde)!important;background:#fff!important;color:var(--azul)!important;font-weight:600!important}
 [data-testid="stButtonGroup"] button:hover{background:var(--azul-claro)!important}
 [data-testid="stButtonGroup"] button[aria-checked="true"],[data-testid="stButtonGroup"] button[aria-pressed="true"],
-[data-testid="stButtonGroup"] button[kind="segmented_controlActive"]{background:var(--primario)!important;border-color:var(--primario)!important;color:#fff!important}
+[data-testid="stButtonGroup"] button[kind="segmented_controlActive"]{background:#d9e8f7!important;border-color:#a9c6e6!important;color:#111!important}
+[data-testid="stButtonGroup"] button[aria-checked="true"] *,[data-testid="stButtonGroup"] button[aria-pressed="true"] *,
+[data-testid="stButtonGroup"] button[kind="segmented_controlActive"] *{color:#111!important}
 
 /* ---------------------------------------------------------------- botones */
 [data-testid^="stBaseButton-primary"],[data-testid^="stBaseButton-secondary"],[data-testid="stFileUploaderDropzone"] button{border-radius:4px;font-weight:600;font-size:13.5px;
@@ -138,90 +140,105 @@ input::placeholder,textarea::placeholder{color:var(--texto-3)!important;-webkit-
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]){background:var(--alerta-claro);border-color:var(--alerta-borde)}
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]){background:var(--peligro-claro);border-color:var(--peligro-borde)}
 
-/* ================================================================ página de Inicio */
-.ci-cab{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:.4rem 0 1.4rem}
-.ci-logo{display:grid;place-items:center;width:78px;height:78px;border-radius:22px;background:var(--primario);color:#fff;
-  box-shadow:0 14px 34px rgba(200,16,46,.32)}
-.ci-logo svg{width:60%;height:60%;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.stApp .ci-cab h1{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.03em;margin:0;padding:0}
+/* ================================================================ página de Inicio (menú + vista previa) */
+.ci-cab{display:flex;align-items:center;gap:16px;margin:.2rem 0 .6rem}
+.ci-logo{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:16px;background:var(--primario);color:#fff;box-shadow:0 10px 24px rgba(200,16,46,.28)}
+.ci-logo svg{width:58%;height:58%;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stApp .ci-cab h1{font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.03em;margin:0;padding:0;color:var(--azul)!important;white-space:nowrap}
 .ci-cab h1 span.rojo{color:var(--primario)}
 .ci-cab h1 [data-testid="stHeaderActionElements"]{display:none}
-.stApp .ci-cab h1{color:var(--azul)!important}
-.ci-nota{text-align:center;font-size:12.5px;color:var(--texto-3);margin:.7rem 0 0}
-.stApp .ci-lema{font-size:17px;color:var(--texto-2);max-width:660px;margin:0}
-.ci-eleccion{text-align:center;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-3);margin:.2rem 0 1rem}
+.stApp .ci-lema{font-size:15px;color:var(--texto-2);margin:.2rem 0 1.4rem;max-width:520px;line-height:1.5}
+.ci-eleccion{font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--azul);margin:0 0 .6rem}
 
-/* las dos cajas con la misma altura y el botón al fondo */
-[data-testid="stHorizontalBlock"]:has(.ci-marca){align-items:stretch!important}
-[data-testid="stColumn"]:has(.ci-marca){display:flex}
-[data-testid="stColumn"]:has(.ci-marca) > [data-testid="stVerticalBlock"]{flex:1;height:100%}
-[data-testid="stColumn"]:has(.ci-marca) [data-testid="stLayoutWrapper"]:has(.ci-marca){flex:1;height:100%}
-[data-testid="stColumn"]:has(.ci-marca) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca){flex:1;height:100%}
-/* cada caja = contenedor con borde que lleva la marca .ci-marca */
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca){background:#fff;border:1px solid var(--borde);border-radius:14px;
-  box-shadow:var(--sombra);padding:.5rem .6rem;display:flex;flex-direction:column}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid="stElementContainer"]:has([data-testid="stButton"]){display:flex;justify-content:flex-start;margin-top:auto}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid="stButton"]{width:auto}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid^="stBaseButton"]{border-radius:999px;padding:.7rem 2.2rem;font-size:15.5px;
-  box-shadow:0 10px 24px rgba(200,16,46,.28)}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid^="stBaseButton"]:disabled{box-shadow:none}
+/* tarjetas del menú (izquierda) */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca){background:#fff;border:1px solid var(--borde);border-radius:12px;
+  box-shadow:var(--sombra);padding:.9rem 1rem;gap:.35rem}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca.ci-act){border-color:var(--azul-borde);box-shadow:0 0 0 3px var(--azul-claro),var(--sombra)}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid="stHorizontalBlock"]{gap:.5rem;flex-wrap:wrap}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid="stColumn"]{min-width:0;flex:0 0 auto;width:auto!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid^="stBaseButton"]{padding:.35rem .95rem;font-size:13px;border-radius:6px;white-space:nowrap}
+[data-testid="stBaseButton-tertiary"]{background:transparent;border:0;box-shadow:none}
+[data-testid="stBaseButton-tertiary"] *{color:var(--primario)!important;font-weight:600;font-size:13px}
+[data-testid="stBaseButton-tertiary"]:hover{background:var(--primario-claro)}
 
-.ci-top{display:flex;align-items:center;gap:14px}
-.ci-num{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:14px}
-.ci-dest .ci-num,.ci-num.r{background:var(--primario)}
-.ci-ico{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:var(--azul-claro);color:var(--azul)}
+.ci-top{display:flex;align-items:center;gap:12px}
+.ci-num{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:12.5px}
+.ci-ico{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:var(--azul-claro);color:var(--azul)}
 .ci-ico.r{background:var(--primario-claro);color:var(--primario)}
 .ci-ico svg{width:50%;height:50%;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ci-tit{flex:1;min-width:0}
-.ci-tit small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primario)}
-.stApp .ci-tit h2{font-size:21px;margin:0;padding:0;line-height:1.2}
-.ci-pronto{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
-  background:var(--alerta-claro);color:var(--alerta);border:1px solid var(--alerta-borde);white-space:nowrap}
-.stApp .ci-desc{font-size:14px;color:var(--texto-2);line-height:1.5;margin:.7rem 0 .8rem}
+.ci-tit small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primario)}
+.stApp .ci-tit h2{font-size:18px;margin:0;padding:0;line-height:1.2}
+.stApp .ci-desc{font-size:13px;color:var(--texto-2);line-height:1.5;margin:.25rem 0 .9rem!important}
+.ci-adicional{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--azul);margin:1rem 0 .6rem}
 
-/* muestra visual: cómo se ve el recorrido */
-.ci-muestra{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:6px;padding:12px;border-radius:10px;
-  background:var(--fondo);border:1px dashed var(--borde)}
+/* panel de vista previa (derecha) */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-panelm){background:linear-gradient(180deg,#fff,#f7f9fc);border:1px solid var(--borde);border-radius:22px;
+  box-shadow:0 10px 40px rgba(20,35,60,.08);padding:1.6rem 1.7rem;gap:.7rem}
+.ci-eyebrow{font-size:13px;color:var(--texto-2);margin:0}
+.stApp .ci-ptit{font-size:28px;margin:0 0 .7rem;padding:0;letter-spacing:-.02em}
+[class*="st-key-pv_"] button{padding:.35rem .8rem;font-size:12.5px;border-radius:6px;white-space:nowrap}
+[class*="st-key-pv_"]{width:auto!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-panelm) [data-testid="stHorizontalBlock"]{gap:.4rem;flex-wrap:wrap;
+  background:var(--fondo);border:1px solid var(--borde);border-radius:10px;padding:5px}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-panelm) [data-testid="stColumn"]{width:auto!important;flex:0 0 auto;min-width:0}
+[class*="st-key-pv_"] button{border:0;background:transparent;box-shadow:none}
+[class*="st-key-pv_"] button *{color:var(--texto-2)!important;font-weight:600}
+[class*="st-key-pv_"] button:hover{background:#fff}
+[class*="st-key-pv_"][class*="__on"] button{background:#fff;box-shadow:0 1px 3px rgba(20,35,60,.14)}
+[class*="st-key-pv_"][class*="__on"] button *{color:var(--azul)!important}
+
+.ci-bloque{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:8px}
 .ci-flecha{display:grid;place-items:center;color:var(--primario)}
 .ci-flecha svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.ci-mini{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;min-height:132px}
-.ci-etq{font-size:10.5px;font-weight:700;color:var(--primario);letter-spacing:.03em;text-transform:uppercase}
-.ci-chips{display:flex;flex-wrap:wrap;gap:4px}
-.ci-chips i{font-style:normal;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--fondo);border:1px solid var(--borde);color:var(--texto-2)}
+.ci-mini{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:150px;box-shadow:0 1px 2px rgba(20,35,60,.04)}
+.ci-etq{font-size:11px;font-weight:700;color:var(--primario);letter-spacing:.03em;text-transform:uppercase}
+.ci-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ci-chips i{font-style:normal;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--fondo);border:1px solid var(--borde);color:var(--texto-2)}
 .ci-chips i.on{background:var(--primario-claro);border-color:var(--primario-borde);color:var(--primario)}
-.ci-campo{display:flex;align-items:center;gap:6px}
-.ci-campo b{flex:none;width:34%;height:6px;border-radius:3px;background:var(--azul)}
-.ci-campo span{flex:1;height:14px;border-radius:3px;background:var(--fondo);border:1px solid var(--borde)}
-.ci-doc{display:flex;gap:8px;align-items:center}
-.ci-doc em{font-style:normal;display:grid;place-items:center;flex:none;width:30px;height:38px;border-radius:3px;background:var(--azul-claro);border:1px solid var(--azul-borde);
-  color:var(--azul);font-size:8.5px;font-weight:700}
-.ci-lineas{display:flex;flex-direction:column;gap:5px;flex:1}
-.ci-lineas b,.ci-lineas span{display:block;height:6px;border-radius:3px;background:#d6dde6}
-.ci-lineas b{background:var(--azul);width:60%}
-.ci-lineas span.c{width:65%}
-.ci-lee{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:10.5px;font-weight:600;color:var(--primario);
-  background:var(--primario-claro);border:1px solid var(--primario-borde);border-radius:999px;padding:2px 9px}
+.ci-campo{display:flex;align-items:center;gap:8px}
+.ci-campo b{flex:none;width:34%;height:7px;border-radius:4px;background:var(--azul)}
+.ci-campo span{flex:1;height:16px;border-radius:4px;background:var(--fondo);border:1px solid var(--borde)}
+.ci-doc{display:flex;gap:10px;align-items:center}
+.ci-doc em{font-style:normal;display:grid;place-items:center;flex:none;width:34px;height:44px;border-radius:3px;background:var(--azul-claro);border:1px solid var(--azul-borde);color:var(--azul);font-size:9px;font-weight:700}
+.ci-lineas{display:flex;flex-direction:column;gap:6px;flex:1}
+.ci-lineas b,.ci-lineas span{display:block;height:7px;border-radius:4px;background:#d6dde6}
+.ci-lineas b{background:var(--azul);width:62%}
+.ci-lineas span.c{width:66%}
+.ci-lee{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11px;font-weight:600;color:var(--primario);background:var(--primario-claro);border:1px solid var(--primario-borde);border-radius:999px;padding:3px 10px}
 .ci-lee svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ci-fila{display:grid;grid-template-columns:1fr 34px 34px;gap:4px;font-size:10px;color:var(--texto-2);align-items:center;
-  padding-bottom:3px;border-bottom:1px solid var(--borde)}
-.ci-fila.h{font-weight:700;color:var(--azul);font-size:9.5px}
+.ci-fila{display:grid;grid-template-columns:1fr 44px 44px;gap:4px;font-size:11.5px;color:var(--texto-2);align-items:center;padding-bottom:4px;border-bottom:1px solid var(--borde)}
+.ci-fila.h{font-weight:700;color:var(--azul);font-size:11px}
 .ci-fila u{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--texto)}
-.ci-ok{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--ok);margin-top:auto}
-.ci-ok svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.ci-ok{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ok);margin-top:auto}
+.ci-ok svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.ci-sep{border:0;border-top:1px solid var(--borde);margin:0!important;height:0}
+.ci-sep+.ci-bloque{margin-top:.9rem}
+.ci-pasos{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.stApp .ci-pasos li{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.4;color:var(--texto)}
+.ci-pasos li b{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--azul-claro);color:var(--azul);font-size:11px;font-weight:700}
 
-.ci-pasos{list-style:none;margin:.9rem 0 1.1rem;padding:0;display:flex;flex-direction:column;gap:8px}
-.stApp .ci-pasos li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:var(--texto)}
-.ci-pasos li b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--azul-claro);color:var(--azul);font-size:12px;font-weight:700}
-.ci-dest .ci-pasos li b{background:var(--primario-claro);color:var(--primario)}
+/* vista previa del informe: hojas A4 en miniatura */
+.ci-hojas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ci-hoja{background:#fff;border:1px solid var(--borde);border-radius:6px;box-shadow:0 4px 14px rgba(20,35,60,.08);padding:12px 11px;min-height:250px;display:flex;flex-direction:column;gap:7px}
+.ci-hoja .t{font-size:11px;font-weight:700;color:var(--azul);line-height:1.25}
+.ci-hoja .t small{display:block;font-size:9px;font-weight:500;color:var(--texto-3)}
+.ci-hoja .banda{height:5px;border-radius:3px;background:var(--primario);width:34%}
+.ci-hoja .fl{display:flex;justify-content:space-between;gap:6px;font-size:9.5px;color:var(--texto-2);border-bottom:1px solid var(--borde);padding-bottom:3px}
+.ci-hoja .fl.t2{font-weight:700;color:var(--azul);background:var(--azul-claro);border:0;padding:2px 4px;border-radius:3px}
+.ci-hoja .fl u{text-decoration:none;font-variant-numeric:tabular-nums;color:var(--texto)}
+.ci-hoja .li{font-size:9.5px;color:var(--texto-2);display:flex;gap:5px;align-items:center}
+.ci-hoja .li:before{content:"";width:5px;height:5px;background:var(--primario);border-radius:50%;flex:none}
+.ci-barras{flex:none;display:flex;align-items:flex-end;gap:5px;height:76px;padding:4px 2px;border-bottom:1px solid var(--borde)}
+.ci-barras i{flex:1;border-radius:2px 2px 0 0;background:var(--azul)}
+.ci-barras i.r{background:var(--primario)}
+.ci-kpis{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ci-kpis div{border:1px solid var(--borde);border-top:2px solid var(--primario);border-radius:4px;padding:4px 6px;font-size:8.5px;color:var(--texto-2)}
+.ci-kpis b{display:block;font-size:11px;color:var(--azul)}
+.ci-pie{margin-top:auto;font-size:8.5px;color:var(--texto-3);display:flex;justify-content:space-between}
+.ci-pdf{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fff;background:var(--primario);border-radius:4px;padding:2px 8px;align-self:flex-start}
 
-/* reportes que comparten las dos versiones */
-.ci-comun{margin:1.2rem auto 0;max-width:1060px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 8px;
-  padding:12px 16px;background:#fff;border:1px solid var(--borde);border-radius:10px;box-shadow:var(--sombra)}
-.ci-comun strong{font-size:13px;color:var(--azul);margin-right:6px}
-.ci-comun i{font-style:normal;display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;background:var(--fondo);
-  border:1px solid var(--borde);font-size:12px;font-weight:600;color:var(--azul)}
-
-@media(max-width:959px){.ci-muestra{grid-template-columns:1fr}.ci-flecha{transform:rotate(90deg)}}
+@media(max-width:959px){.ci-bloque{grid-template-columns:1fr}.ci-flecha{transform:rotate(90deg)}.ci-hojas{grid-template-columns:1fr 1fr}}
 """
 
 _I = {  # íconos de línea
@@ -230,6 +247,7 @@ _I = {  # íconos de línea
     "factura": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
     "chispa": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
     "flecha": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "informe": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8 17v-3M12 17v-5M16 17v-2"/>',
     "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 }
 
@@ -248,7 +266,7 @@ def aplicar():
     st.markdown(f"<style>{_CSS}</style>", unsafe_allow_html=True)
 
 
-def _asiento(titulo="Asiento"):
+def _asiento(titulo="Asiento contable"):
     return f"""<div class="ci-mini"><span class="ci-etq">{titulo}</span>
       <div class="ci-fila h"><span>Cuenta</span><u>Debe</u><u>Haber</u></div>
       <div class="ci-fila"><span>Por cobrar / caja</span><u>1,180</u><u></u></div>
@@ -257,59 +275,100 @@ def _asiento(titulo="Asiento"):
       <span class="ci-ok">{_svg("check")}Debe = Haber</span></div>"""
 
 
-def _caja_simple(listo=True):
-    pronto = ""
-    return f"""<div class="ci-marca"></div>
-    <div class="ci-top"><span class="ci-num">1</span><span class="ci-ico">{_svg("lapiz")}</span>
-      <div class="ci-tit"><small>Primera forma</small><h2>Modo simple</h2></div>{pronto}</div>
-    <p class="ci-desc">Sin subir archivos. Tú registras cada operación llenando sus datos: documento, moneda, monto e impuesto. La app arma el asiento.</p>
-    <div class="ci-muestra" aria-hidden="true">
+def _pasos(*t):
+    return '<ol class="ci-pasos">' + "".join(f"<li><b>{i}</b><span>{x}</span></li>" for i, x in enumerate(t, 1)) + "</ol>"
+
+
+def _bloque_simple():
+    return f"""<div class="ci-bloque">
       <div class="ci-mini"><span class="ci-etq">Tipo de operación</span>
-        <div class="ci-chips"><i class="on">Venta</i><i>Compra</i><i>Gasto</i><i>Honorarios</i></div>
+        <div class="ci-chips"><i class="on">Venta</i><i>Compra</i><i>Gasto</i><i>Honorarios</i><i>Planilla</i></div>
         <span class="ci-etq">Datos</span>
         <div class="ci-campo"><b></b><span></span></div><div class="ci-campo"><b></b><span></span></div><div class="ci-campo"><b></b><span></span></div></div>
-      <span class="ci-flecha">{_svg("flecha")}</span>
-      {_asiento()}
-    </div>
-    <ol class="ci-pasos">
-      <li><b>1</b><span>Elige la operación: venta, compra, gasto, planilla y más.</span></li>
-      <li><b>2</b><span>Llena los datos: documento, moneda, monto e impuesto.</span></li>
-      <li><b>3</b><span>La app arma el asiento y tú lo registras.</span></li>
-    </ol>"""
+      <span class="ci-flecha">{_svg("flecha")}</span>{_asiento()}</div>
+      {_pasos("Elige la operación: venta, compra, gasto, planilla y más.", "Llena los datos: documento, moneda, monto e impuesto.",
+              "La app arma el asiento y tú lo registras.")}"""
 
 
-def _caja_lector():
-    return f"""<div class="ci-marca ci-dest"></div>
-    <div class="ci-top"><span class="ci-num">2</span><span class="ci-ico r">{_svg("factura")}</span>
-      <div class="ci-tit"><small>Segunda forma</small><h2>Lector de facturas</h2></div></div>
-    <p class="ci-desc">Subes la factura y la IA la lee por ti: identifica el tipo de documento, los importes y propone el asiento.</p>
-    <div class="ci-muestra" aria-hidden="true">
+def _bloque_lector():
+    return f"""<div class="ci-bloque">
       <div class="ci-mini"><span class="ci-etq">Documento</span>
         <div class="ci-doc"><em>PDF</em><div class="ci-lineas"><b></b><span></span><span class="c"></span></div></div>
         <span class="ci-lee">{_svg("chispa")}La IA lee el documento</span>
         <div class="ci-lineas"><span></span><span class="c"></span></div></div>
-      <span class="ci-flecha">{_svg("flecha")}</span>
-      {_asiento("Asiento propuesto")}
-    </div>
-    <ol class="ci-pasos">
-      <li><b>1</b><span>Sube facturas, boletas, recibos o vouchers (PDF o imagen).</span></li>
-      <li><b>2</b><span>La IA lee cada documento y propone el asiento.</span></li>
-      <li><b>3</b><span>Revisas, corriges si hace falta y registras.</span></li>
-    </ol>"""
+      <span class="ci-flecha">{_svg("flecha")}</span>{_asiento("Asiento propuesto")}</div>
+      {_pasos("Sube facturas, boletas, recibos o vouchers.", "La IA lee cada documento y propone el asiento.",
+              "Revisas, corriges si hace falta y registras.")}"""
+
+
+def _vista_simple():
+    return _bloque_simple() + '<hr class="ci-sep">' + _bloque_lector()
+
+
+def _vista_informe():
+    return f"""<div class="ci-hojas">
+      <div class="ci-hoja"><span class="banda"></span><span class="t">Informe de situación financiera<small>Tu empresa · todos los periodos</small></span>
+        <span class="t" style="font-size:9.5px">Contenido</span>
+        <span class="li">Situación financiera</span><span class="li">Estado de resultados</span><span class="li">Indicadores</span>
+        <span class="li">Cuentas por cobrar y pagar</span><span class="li">Conclusiones</span>
+        <span class="ci-pie"><span>Página 1</span><span>Laboratorio Contable</span></span></div>
+      <div class="ci-hoja"><span class="t">Estado de Situación Financiera<small>Activo, pasivo y patrimonio</small></span>
+        <span class="fl t2"><span>Activo corriente</span><u>35,754</u></span><span class="fl"><span>Efectivo</span><u>8,200</u></span>
+        <span class="fl"><span>Por cobrar</span><u>27,554</u></span><span class="fl t2"><span>Pasivo</span><u>14,986</u></span>
+        <span class="fl"><span>Por pagar</span><u>11,818</u></span><span class="fl"><span>Impuestos</span><u>3,168</u></span>
+        <span class="fl t2"><span>Patrimonio</span><u>20,768</u></span>
+        <span class="ci-pie"><span>Página 2</span><span>Laboratorio Contable</span></span></div>
+      <div class="ci-hoja"><span class="t">Resultados e indicadores<small>Evolución mensual</small></span>
+        <div class="ci-barras"><i style="height:48%"></i><i class="r" style="height:20%"></i><i style="height:82%"></i><i class="r" style="height:34%"></i><i style="height:64%"></i><i class="r" style="height:27%"></i></div>
+        <div class="ci-kpis"><div>Ventas netas<b>30,300</b></div><div>Resultado<b>17,600</b></div><div>Liquidez<b>2.4</b></div><div>Margen<b>58%</b></div></div>
+        <span class="ci-pie"><span>Página 3</span><span>Laboratorio Contable</span></span></div></div>
+      {_pasos("Elige el periodo: todo o un mes.", "Ve el informe en pantalla, con situación financiera, resultados e indicadores.",
+              '<span class="ci-pdf">PDF</span> Descárgalo para compartirlo con tu contador.')}"""
+
+
+VISTAS = {
+    "simple": ("Así funciona el registro", "Modo simple en acción", _vista_simple),
+    "informe": ("Así se ve el informe", "Generador de informes financieros", _vista_informe),
+}
+
+
+def _ver(vista):
+    st.session_state["ci_prev"] = vista
+
+
+def _tarjeta(clave, num, icono, rojo, etiqueta, titulo, desc, elegir, activa, texto_boton):
+    with st.container():
+        st.markdown(_plano(f"""<div class="ci-marca{' ci-act' if activa else ''}"></div>
+          <div class="ci-top">{f'<span class="ci-num">{num}</span>' if num else ''}<span class="ci-ico{' r' if rojo else ''}">{_svg(icono)}</span>
+          <div class="ci-tit"><small>{etiqueta}</small><h2>{titulo}</h2></div></div>
+          <p class="ci-desc">{desc}</p>"""), unsafe_allow_html=True)
+        st.button(texto_boton, key=f"modo_{clave}", on_click=elegir, args=(clave,))
 
 
 def inicio(elegir):
-    """Página de Inicio con las dos cajas. `elegir("simple" | "lector")` guarda la elección y sigue con el alta."""
-    st.markdown(_plano(f"""<div class="ci-cab"><span class="ci-logo">{_svg("logo")}</span>
-      <h1>Laboratorio <span class="rojo">Contable</span></h1>
-      <p class="ci-lema">Contabilidad automática con IA. Elige cómo quieres registrar tus operaciones.</p></div>
-      <p class="ci-eleccion">Dos formas de trabajar</p>"""), unsafe_allow_html=True)
-    c1, c2 = st.columns(2, gap="large")
-    with c1, st.container(border=True):
-        st.markdown(_plano(_caja_simple(True)), unsafe_allow_html=True)
-        st.button("Usar el modo simple →", key="modo_simple", type="primary", on_click=elegir, args=("simple",))
-    with c2, st.container(border=True):
-        st.markdown(_plano(_caja_lector()), unsafe_allow_html=True)
-        st.button("Usar el lector de facturas →", key="modo_lector", type="primary", on_click=elegir, args=("lector",))
-    st.markdown(_plano("""<div class="ci-comun"><strong>Los dos modos usan los mismos reportes:</strong>
-      <i>Libro Diario</i><i>Registro de Compras</i><i>Registro de Ventas</i><i>Impuestos</i><i>Estados financieros</i></div>"""), unsafe_allow_html=True)
+    """Página de Inicio: menú a la izquierda y vista previa interactiva a la derecha.
+    `elegir("simple" | "lector")` guarda la elección y sigue con el alta de la empresa."""
+    if st.session_state.get("ci_prev") not in VISTAS:
+        st.session_state["ci_prev"] = "simple"
+    prev = st.session_state["ci_prev"]
+    izq, der = st.columns([5, 6], gap="large")
+    with izq:
+        st.markdown(_plano(f"""<div class="ci-cab"><span class="ci-logo">{_svg("logo")}</span>
+          <h1>Laboratorio <span class="rojo">Contable</span></h1></div>
+          <p class="ci-lema">Contabilidad automática con IA. Elige cómo quieres registrar tus operaciones.</p>
+          <p class="ci-eleccion">Dos formas de trabajar</p>"""), unsafe_allow_html=True)
+        _tarjeta("simple", 1, "lapiz", False, "Primera forma", "Modo simple",
+                 "Sin subir archivos. Registras cada operación llenando sus datos: documento, moneda, monto e impuesto. La app arma el asiento.",
+                 elegir, prev == "simple", "Usar el modo simple →")
+        _tarjeta("lector", 2, "factura", True, "Segunda forma", "Lector de facturas",
+                 "Subes la factura y la IA la lee por ti: identifica el tipo de documento, los importes y propone el asiento.",
+                 elegir, False, "Usar el lector de facturas →")
+    with der:
+        with st.container():
+            titulo, _, vista = VISTAS[prev]
+            st.markdown(_plano(f"""<div class="ci-panelm"></div><p class="ci-eyebrow">Vista previa interactiva</p>
+              <h2 class="ci-ptit">{titulo}</h2>"""), unsafe_allow_html=True)
+            tabs = st.columns(2)
+            for c, (k, (_, nombre, _f)) in zip(tabs, VISTAS.items()):
+                c.button(nombre, key=f"pv_{k}" + ("__on" if k == prev else ""), on_click=_ver, args=(k,))
+            st.markdown(_plano(vista()), unsafe_allow_html=True)
