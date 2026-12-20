@@ -34,6 +34,13 @@ _CSS = """
   --fuente:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 
+/* ---------------------------------------------------------------- tamaño general: la app se ve como con el navegador al 90 % */
+html:not(:has(.ci-cab)){zoom:.9}
+html:not(:has(.ci-cab)) [data-testid="stAppViewContainer"],html:not(:has(.ci-cab)) [data-testid="stMain"],html:not(:has(.ci-cab)) [data-testid="stSidebar"]{height:calc(100vh / .9)}
+
+/* las tablas (canvas) se quedan a su escala real para verse nítidas y a todo el ancho */
+html:not(:has(.ci-cab)) [data-testid="stDataFrame"]{zoom:1.1111}
+
 /* ---------------------------------------------------------------- base */
 .stApp{background:var(--fondo);color:var(--texto)}
 .stApp *:not([data-testid="stIconMaterial"]):not(svg):not(path):not(code):not(pre):not(.material-icons){font-family:var(--fuente)}
