@@ -10,8 +10,9 @@ from html import escape
 import analisis as an
 import contabilidad as cont
 
-AZUL, CELESTE, CELESTE2 = "#1f3a5f", "#e2ecf7", "#eff5fb"
-TXT_ESTADO = {"t": CELESTE, "s": CELESTE2}
+AZUL = "#000000"                      # informe en blanco y negro (solo los gráficos llevan color, suave)
+TXT_ESTADO = {"t": "t", "s": "s"}      # filas destacadas: t = título de sección, s = subtotal/total
+C_VENTAS, C_GASTOS = "#9fcdb4", "#eeb4a9"   # colores suaves de los gráficos
 
 
 def _m(x, s=""):
@@ -29,10 +30,149 @@ def _tabla(head, rows, estilos=None, alin=None):
                       "alin": alin or ["l"] + ["r"] * (len(head) - 1)})
 
 
+NOTA_DE = {"Efectivo y equivalentes": 1, "Cuentas por cobrar": 2, "Cuentas por cobrar a largo plazo": 2, "Inventarios": 3,
+           "Tributos por recuperar": 4, "Tributos por pagar": 4, "Inmuebles, maquinaria y equipo (neto)": 5,
+           "Remuneraciones por pagar": 6, "Cuentas por pagar": 7, "Cuentas por pagar a largo plazo": 7,
+           "Capital y reservas": 8, "Resultados acumulados": 8, "Resultado del ejercicio": 8,
+           "Ventas": 9, "(-) Descuentos y devoluciones": 9, "VENTAS NETAS": 9, "(-) Costo de ventas / compras": 10,
+           "(-) Gastos de personal": 11, "(-) Servicios de terceros": 11, "(-) Tributos": 11, "(-) Otros gastos de gestión": 11,
+           "(-) Depreciación": 11, "(+) Otros ingresos": 12, "(-) Gastos financieros": 12}
+
+
 def _estado(titulo, filas, s):
-    rows = [[c, "" if v is None else _m(v, s)] for c, v, *_ in filas]
+    rows = [[c, str(NOTA_DE.get(c, "")), "" if v is None else _m(v, s)] for c, v, *_ in filas]
     est = [(f[2] if len(f) > 2 else "") for f in filas]
-    return _tabla(["Concepto", "Importe"], rows, est)
+    return _tabla(["Concepto", "Nota", "Importe"], rows, est, alin=["l", "c", "r"])
+
+
+# ------------------------------------------------------------------------------------------ notas a los estados financieros
+def _cuentas(d, tokens, signo=1, max_filas=10):
+    """[(«código nombre», importe)] por cuenta contable; signo = 1 si la cuenta es deudora, -1 si es acreedora."""
+    if d.empty or not tokens:
+        return []
+    m = d["cuenta"].map(lambda c: cont.coincide(c, tokens))
+    g = d[m].groupby(["cuenta", "nombre"], sort=True)[["debe", "haber"]].sum().reset_index()
+    filas = [(str(r.nombre), (r.debe - r.haber) * signo) for r in g.itertuples()]
+    filas = [f for f in filas if abs(f[1]) > 0.004]
+    if len(filas) > max_filas:
+        resto = sum(v for _, v in filas[max_filas - 1:])
+        filas = filas[:max_filas - 1] + [("Otras cuentas", resto)]
+    return filas
+
+
+def _nota(n, titulo, texto, filas, s, total=True, extra=None, etq_total=None):
+    """Bloques de una nota: título numerado, descripción y cuadro de cuentas. Devuelve (costo_en_filas, bloques)."""
+    bl = [("nota_t", f"Nota {n}. {titulo}"), ("p", texto)]
+    if not filas:
+        bl.append(("p", "Sin movimientos en el periodo."))
+        return 5, bl
+    rows = [[c, _m(v, s)] for c, v in filas]
+    est = [""] * len(rows)
+    if total:
+        rows.append([etq_total or "TOTAL", _m(sum(v for _, v in filas), s)])
+        est.append("s")
+    for fila in (extra or []):
+        rows.append(fila[:2]); est.append(fila[2] if len(fila) > 2 else "")
+    bl.append(_tabla(["Detalle", "Importe"], rows, est))
+    return len(rows) + 5, bl
+
+
+def _tabla_terceros(sal, total, tercero, s):
+    top = sal.head(6)
+    return _tabla([f"Principales {tercero.lower()}", "Saldo", "%"],
+                  [[(r["Nombre"] or "(sin identificar)"), _m(r["Saldo"], s), _pct(r["Saldo"] / total) if total else "—"] for _, r in top.iterrows()],
+                  alin=["l", "r", "r"])
+
+
+def _notas(emp, p, docs, df, df_bal, g, er, S, s, hasta):
+    """Lista de notas [(costo, bloques)] numeradas igual que la columna «Nota» de los estados."""
+    N = []
+    N.append(_nota(1, "Efectivo y equivalentes de efectivo", "Comprende el dinero en caja y los depósitos en bancos.",
+                   _cuentas(df_bal, g["efectivo"], 1), s))
+
+    def terceros(tokens, signo, etiquetas, tercero):
+        mov = an.movimientos(docs, tokens, hasta=hasta)
+        sal = an.saldos_por_tercero(mov, signo, etiquetas) if not mov.empty else None
+        if sal is None or sal.empty:
+            return 0, []
+        tot = float(sal["Saldo"].sum())
+        return min(len(sal), 6) + 3, [_tabla_terceros(sal, tot, tercero, s)]
+
+    nc = S["anc"][0][1] if S["anc"] and S["anc"][0][0].startswith("Cuentas por cobrar") else 0.0
+    c, b = _nota(2, "Cuentas por cobrar", "Derechos de cobro por ventas a crédito y otras cuentas por cobrar, según los comprobantes registrados.",
+                 _cuentas(df_bal, g["cxc"], 1), s,
+                 extra=[["De los cuales: porción corriente", _m(S["ac"][1][1], s)], ["De los cuales: porción no corriente", _m(nc, s)]] if nc > 0 else None)
+    c2, b2 = terceros(g["cxc"], 1, ("Facturado", "Cobrado", "Saldo"), "Clientes")
+    N.append((c + c2, b + b2))
+    N.append(_nota(3, "Inventarios", "Mercaderías, insumos y existencias valorizadas al costo de adquisición.", _cuentas(df_bal, g["inventarios"], 1), s))
+    imp = _cuentas(df_bal, g["impuestos"], 1)
+    tot_imp = sum(v for _, v in imp)
+    N.append(_nota(4, f"Tributos por {'recuperar' if tot_imp >= 0 else 'pagar'}", f"Saldo neto de {p['impuesto']} y otros tributos. "
+                   "Si es deudor se presenta como tributo por recuperar; si es acreedor, como tributo por pagar.", imp, s,
+                   etq_total="SALDO NETO (deudor +, acreedor -)"))
+    N.append(_nota(5, "Inmuebles, maquinaria y equipo (neto)", "Bienes de uso de la empresa, netos de la depreciación acumulada.", _cuentas(df_bal, g["fijo"], 1), s))
+    N.append(_nota(6, "Remuneraciones por pagar", "Sueldos, aportes y beneficios del personal pendientes de pago.", _cuentas(df_bal, g["remuneraciones"], -1), s))
+    nc = S["pnc"][0][1]
+    c, b = _nota(7, "Cuentas por pagar", "Obligaciones con proveedores y otras cuentas por pagar, según los comprobantes registrados.",
+                 _cuentas(df_bal, g["cxp"], -1), s,
+                 extra=[["De los cuales: porción corriente", _m(S["pc"][2][1], s)], ["De los cuales: porción no corriente", _m(nc, s)]] if nc > 0 else None)
+    c2, b2 = terceros(g["cxp"], -1, ("Facturado", "Pagado", "Saldo"), "Proveedores")
+    N.append((c + c2, b + b2))
+    pt = [("Capital y reservas", S["pt"][0][1]), ("Resultados acumulados", S["pt"][1][1]), ("Resultado del ejercicio", S["pt"][2][1])]
+    cap = _cuentas(df_bal, g["capital"], -1, 5)
+    N.append(_nota(8, "Patrimonio", "Aportes de los propietarios, resultados de ejercicios anteriores y resultado del periodo.",
+                   [(f"Capital y reservas", pt[0][1])] + [("      " + c_, v) for c_, v in cap] + pt[1:], s, total=False,
+                   extra=[["TOTAL PATRIMONIO", _m(S["tpt"], s), "s"]]))
+    d_ = _cuentas(df, g["descuentos"], 1)
+    filas9 = _cuentas(df, g["ventas"], -1)
+    N.append(_nota(9, "Ventas netas", "Ingresos por la venta de bienes y servicios del periodo, menos descuentos y devoluciones.",
+                   filas9 + [(c_, -v) for c_, v in d_], s, etq_total="VENTAS NETAS"))
+    N.append(_nota(10, "Costo de ventas", "Costo de las mercaderías, insumos y servicios consumidos en el periodo.", _cuentas(df, g["costo"], 1), s))
+    cat = [("Gastos de personal", g["personal"]), ("Servicios de terceros", g["servicios"]), ("Tributos", g["tributos"]),
+           ("Otros gastos de gestión", g["otros_gastos"]), ("Depreciación", g["depreciacion"])]
+    filas11, est11 = [], []
+    for nom, tk in cat:
+        cu = _cuentas(df, tk, 1, 6)
+        if cu:
+            filas11 += [(nom.upper(), sum(v for _, v in cu))] + [("      " + c_, v) for c_, v in cu]
+    tot11 = sum(cont.saldo(df, tk) for _, tk in cat)
+    if filas11:
+        rows = [[c_, _m(v, s)] for c_, v in filas11]
+        est = ["s" if not c_.startswith(" ") else "" for c_, _ in filas11]
+        rows.append(["TOTAL GASTOS OPERATIVOS", _m(tot11, s)]); est.append("t")
+        N.append((len(rows) + 5, [("nota_t", "Nota 11. Gastos operativos"),
+                                  ("p", "Gastos de administración y ventas del periodo, agrupados por naturaleza."),
+                                  _tabla(["Detalle", "Importe"], rows, est)]))
+    else:
+        N.append(_nota(11, "Gastos operativos", "Gastos de administración y ventas del periodo, agrupados por naturaleza.", [], s))
+    oi = _cuentas(df, g["otros_ingresos"], -1, 5)
+    gf = _cuentas(df, g["financieros"], 1, 5)
+    filas12 = ([("OTROS INGRESOS", sum(v for _, v in oi))] + [("      " + c_, v) for c_, v in oi] if oi else []) + \
+              ([("GASTOS FINANCIEROS", -sum(v for _, v in gf))] + [("      " + c_, -v) for c_, v in gf] if gf else [])
+    if filas12:
+        rows = [[c_, _m(v, s)] for c_, v in filas12]
+        est = ["s" if not c_.startswith(" ") else "" for c_, _ in filas12]
+        rows.append(["OTROS INGRESOS Y GASTOS, NETO", _m(er["otros_ingresos"] - er["financieros"], s)]); est.append("t")
+        N.append((len(rows) + 5, [("nota_t", "Nota 12. Otros ingresos y gastos financieros"),
+                                  ("p", "Ingresos y gastos ajenos a la actividad principal, incluidos intereses y comisiones."),
+                                  _tabla(["Detalle", "Importe"], rows, est)]))
+    else:
+        N.append(_nota(12, "Otros ingresos y gastos financieros", "Ingresos y gastos ajenos a la actividad principal.", [], s))
+    return N
+
+
+def _paginar_notas(notas, titulo_h1, sub, presupuesto=50):
+    paginas, act, usado = [], [], 0
+    for costo, bl in notas:
+        if act and usado + costo > presupuesto:
+            paginas.append(act); act, usado = [], 0
+        act += bl; usado += costo
+    if act:
+        paginas.append(act)
+    out = []
+    for i, bl in enumerate(paginas):
+        out.append([("h1", titulo_h1 if i == 0 else titulo_h1 + " (continuación)"), ("sub", sub)] + bl)
+    return out
 
 
 def construir(emp, p, docs, per, s):
@@ -58,7 +198,7 @@ def construir(emp, p, docs, per, s):
                 ("Fecha de corte", corte.isoformat()), ("Fecha de emisión", date.today().isoformat()),
                 ("Operaciones consideradas", f"{len(docs_p)} en el periodo · {len(reg)} en total")]),
         ("h2", "Contenido"),
-        ("bullets", ["Estado de Situación Financiera", "Estado de Resultados", "Indicadores y evolución mensual",
+        ("bullets", ["Estado de Situación Financiera", "Estado de Resultados", "Notas a los estados financieros", "Indicadores y evolución mensual",
                      "Análisis de cuentas: por cobrar y por pagar", "Otras cuentas principales",
                      "Resumen y conclusiones de la situación de la empresa"]),
         ("nota", "Informe elaborado automáticamente con los asientos registrados en Laboratorio Contable. Es una herramienta de apoyo: "
@@ -98,6 +238,12 @@ def construir(emp, p, docs, per, s):
                              "corresponde a la declaración anual." if t_renta > 0 else
                              "No se estimó impuesto a la renta (no hay tasa configurada).")])
 
+    # 3b. Notas a los estados financieros
+    hasta_n = None if per in (None, "Todo") else corte.isoformat()
+    df_bal = df_all if per in (None, "Todo") or df_all.empty else df_all[df_all["mes"] <= per]
+    notas = _notas(emp, p, docs, df, df_bal, g, er, S, s, hasta_n)
+    paginas += _paginar_notas(notas, "Notas a los estados financieros", f"{emp['nombre']} · {periodo} · expresado en {emp['moneda']}")
+
     # 4. Indicadores y evolución
     vn = er["ventas_netas"]
     liq = S["tac"] / S["tpc"] if S["tpc"] > 0 else None
@@ -117,7 +263,7 @@ def construir(emp, p, docs, per, s):
                _tabla(["Indicador", "Valor", "Qué significa"], ind, alin=["l", "r", "l"])]
     if meses:
         bloques += [("h2", "Ventas y gastos por mes"),
-                    ("bars", {"labels": meses, "series": [("Ventas", v, "#2f7d5b"), ("Compras y gastos", k, "#c46a5a")]}),
+                    ("bars", {"labels": meses, "series": [("Ventas", v, C_VENTAS), ("Compras y gastos", k, C_GASTOS)]}),
                     _tabla(["Mes", "Ventas", "Compras y gastos", "Diferencia"],
                            [[m, _m(a, s), _m(b, s), _m(a - b, s)] for m, a, b in zip(meses, v, k)])]
     paginas.append(bloques)
@@ -233,16 +379,16 @@ def _svg_barras(labels, series, ancho=700, alto=230):
     w = min(paso * 0.8 / ns, 38)
     base = alto - abajo
     out = [f'<svg viewBox="0 0 {ancho} {alto}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">',
-           f'<line x1="{izq}" y1="{base}" x2="{ancho}" y2="{base}" stroke="#9aa5b5" stroke-width="1"/>']
+           f'<line x1="{izq}" y1="{base}" x2="{ancho}" y2="{base}" stroke="#000" stroke-width="1"/>']
     for i, lab in enumerate(labels):
         for j, (nom, vals, col) in enumerate(series):
             h = max(0.0, vals[i]) / mx * (base - 14)
             x = izq + i * paso + (paso - w * ns) / 2 + j * w
             out.append(f'<rect x="{x:.1f}" y="{base - h:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{col}"/>')
-        out.append(f'<text x="{izq + i * paso + paso / 2:.1f}" y="{base + 16}" font-size="13" text-anchor="middle" fill="#445">{escape(lab[2:] if len(lab) == 7 else lab)}</text>')
+        out.append(f'<text x="{izq + i * paso + paso / 2:.1f}" y="{base + 16}" font-size="13" text-anchor="middle" fill="#000">{escape(lab[2:] if len(lab) == 7 else lab)}</text>')
     lx = izq
     for nom, _, col in series:
-        out.append(f'<rect x="{lx}" y="2" width="10" height="10" fill="{col}"/><text x="{lx + 14}" y="11" font-size="12" fill="#445">{escape(nom)}</text>')
+        out.append(f'<rect x="{lx}" y="2" width="10" height="10" fill="{col}"/><text x="{lx + 14}" y="11" font-size="12" fill="#000">{escape(nom)}</text>')
         lx += 150
     out.append("</svg>")
     return "".join(out)
@@ -250,19 +396,23 @@ def _svg_barras(labels, series, ancho=700, alto=230):
 
 def a_html(inf):
     """Hojas A4 apiladas. El tamaño se adapta al ancho disponible (unidades cqw)."""
-    css = ("<style>.hoja{width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto 18px auto;background:#fff;border:1px solid #c9d1dc;"
-           "container-type:inline-size;box-sizing:border-box;padding:7cqw;overflow:hidden;color:#1b2430;font-family:Arial,Helvetica,sans-serif;position:relative}"
-           ".hoja *{box-sizing:border-box}.hoja h1{font-size:3.1cqw;color:#1f3a5f;margin:0 0 .6cqw 0;padding:0 0 1cqw 0;border-bottom:.35cqw solid #1f3a5f}"
-           ".hoja h2{font-size:2.1cqw;color:#1f3a5f;margin:2cqw 0 .8cqw 0}.hoja .sub{font-size:1.6cqw;color:#5b6778;margin:0 0 1.6cqw 0}"
+    css = ("<style>.hoja{width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto 18px auto;background:#fff;border:1px solid #9a9a9a;"
+           "container-type:inline-size;box-sizing:border-box;padding:7cqw;overflow:hidden;color:#000;font-family:Arial,Helvetica,sans-serif;position:relative}"
+           ".hoja *{box-sizing:border-box}.hoja h1{font-size:3.1cqw;color:#000;margin:0 0 .6cqw 0;padding:0 0 1cqw 0;border-bottom:.35cqw solid #000}"
+           ".hoja h2{font-size:2.1cqw;color:#000;margin:2cqw 0 .8cqw 0}.hoja .sub{font-size:1.6cqw;color:#444;margin:0 0 1.6cqw 0}"
+           ".hoja .nt{font-size:1.9cqw;font-weight:700;color:#000;margin:2.2cqw 0 .3cqw 0;text-transform:uppercase;letter-spacing:.02em}"
            ".hoja p,.hoja li{font-size:1.65cqw;line-height:1.5;margin:.5cqw 0}.hoja ul{padding-left:3cqw;margin:.5cqw 0}"
-           ".hoja table{width:100%;border-collapse:collapse;margin:.8cqw 0}.hoja td,.hoja th{font-size:1.55cqw;padding:.55cqw 1cqw;border-bottom:.1cqw solid #dde3ec;vertical-align:top}"
-           ".hoja th{background:#1f3a5f;color:#fff;text-align:left;font-weight:600}.hoja .r{text-align:right;white-space:nowrap}"
-           ".hoja .nota{font-size:1.35cqw;color:#5b6778;margin-top:2cqw;border-top:.1cqw solid #dde3ec;padding-top:1cqw}"
-           ".hoja .pie{position:absolute;bottom:2.4cqw;left:7cqw;right:7cqw;font-size:1.2cqw;color:#8a94a3;display:flex;justify-content:space-between}"
-           ".hoja .kv td{border:none;padding:.5cqw 1cqw .5cqw 0}.hoja .kv td:first-child{color:#5b6778;width:32%}"
-           ".hoja .portada{margin:14cqw 0 6cqw 0;padding-left:2.5cqw;border-left:1cqw solid #1f3a5f}"
-           ".hoja .portada .e{font-size:5.2cqw;font-weight:700;color:#1f3a5f;line-height:1.15}.hoja .portada .t{font-size:2.8cqw;color:#445;margin-top:1.2cqw}"
-           ".hoja .portada .p{font-size:2cqw;color:#5b6778;margin-top:1cqw}</style>")
+           ".hoja table{width:100%;border-collapse:collapse;margin:.8cqw 0}.hoja td,.hoja th{font-size:1.55cqw;padding:.5cqw 1cqw;border-bottom:.1cqw solid #d0d0d0;vertical-align:top}"
+           ".hoja th{background:#fff;color:#000;text-align:left;font-weight:700;border-top:.25cqw solid #000;border-bottom:.25cqw solid #000}"
+           ".hoja .r{text-align:right;white-space:nowrap}.hoja .c{text-align:center;width:7%}"
+           ".hoja tr.t td{font-weight:700;border-top:.2cqw solid #000;border-bottom:.2cqw solid #000;text-transform:uppercase}"
+           ".hoja tr.s td{font-weight:700;border-top:.15cqw solid #000}"
+           ".hoja .nota{font-size:1.35cqw;color:#444;margin-top:2cqw;border-top:.1cqw solid #999;padding-top:1cqw}"
+           ".hoja .pie{position:absolute;bottom:2.4cqw;left:7cqw;right:7cqw;font-size:1.2cqw;color:#555;display:flex;justify-content:space-between}"
+           ".hoja .kv td{border:none;padding:.5cqw 1cqw .5cqw 0}.hoja .kv td:first-child{color:#444;width:32%}"
+           ".hoja .portada{margin:14cqw 0 6cqw 0;padding-left:2.5cqw;border-left:1cqw solid #000}"
+           ".hoja .portada .e{font-size:5.2cqw;font-weight:700;color:#000;line-height:1.15}.hoja .portada .t{font-size:2.8cqw;color:#222;margin-top:1.2cqw}"
+           ".hoja .portada .p{font-size:2cqw;color:#444;margin-top:1cqw}</style>")
     total = len(inf["paginas"])
     out = [css]
     for n, bloques in enumerate(inf["paginas"], 1):
@@ -278,6 +428,8 @@ def a_html(inf):
                 h.append(f"<h1>{escape(dato)}</h1>")
             elif tipo == "h2":
                 h.append(f"<h2>{escape(dato)}</h2>")
+            elif tipo == "nota_t":
+                h.append(f'<div class="nt">{escape(dato)}</div>')
             elif tipo == "sub":
                 h.append(f'<div class="sub">{escape(dato)}</div>')
             elif tipo == "p":
@@ -292,10 +444,10 @@ def a_html(inf):
                 h.append(_svg_barras(dato["labels"], dato["series"]))
             elif tipo == "table":
                 al = dato["alin"]
-                t = ["<table><tr>" + "".join(f'<th class="{"r" if a == "r" else ""}">{escape(x)}</th>' for x, a in zip(dato["head"], al)) + "</tr>"]
+                t = ["<table><tr>" + "".join(f'<th class="{a if a in "rc" else ""}">{escape(x)}</th>' for x, a in zip(dato["head"], al)) + "</tr>"]
                 for fila, est in zip(dato["rows"], dato["estilos"]):
-                    bg = f' style="background:{TXT_ESTADO[est]};font-weight:700;color:#14284a"' if est in TXT_ESTADO else ""
-                    t.append(f"<tr{bg}>" + "".join(f'<td class="{"r" if a == "r" else ""}">{escape(str(x))}</td>' for x, a in zip(fila, al)) + "</tr>")
+                    cl = f' class="{est}"' if est in TXT_ESTADO else ""
+                    t.append(f"<tr{cl}>" + "".join(f'<td class="{a if a in "rc" else ""}">{escape(str(x)).replace("      ", "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;")}</td>' for x, a in zip(fila, al)) + "</tr>")
                 h.append("".join(t) + "</table>")
         h.append(f'<div class="pie"><span>{escape(inf["titulo"])}</span><span>Hoja {n} de {total}</span></div></div>')
         out.append("".join(h))
@@ -317,15 +469,19 @@ def a_pdf(inf):
     azul = colors.HexColor(AZUL)
     st_h1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=17, leading=21, textColor=azul, spaceAfter=4)
     st_h2 = ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=12, leading=15, textColor=azul, spaceBefore=10, spaceAfter=4)
+    st_nt = ParagraphStyle("nt", fontName="Helvetica-Bold", fontSize=10.5, leading=13, textColor=colors.black, spaceBefore=11, spaceAfter=2)
     st_p = ParagraphStyle("p", fontName="Helvetica", fontSize=9.5, leading=14, spaceAfter=3)
-    st_sub = ParagraphStyle("sub", parent=st_p, textColor=colors.HexColor("#5b6778"), spaceAfter=8)
-    st_nota = ParagraphStyle("nota", parent=st_p, fontSize=8, textColor=colors.HexColor("#5b6778"), spaceBefore=10)
+    st_sub = ParagraphStyle("sub", parent=st_p, textColor=colors.HexColor("#444444"), spaceAfter=8)
+    st_nota = ParagraphStyle("nota", parent=st_p, fontSize=8, textColor=colors.HexColor("#444444"), spaceBefore=10)
     st_c = ParagraphStyle("c", fontName="Helvetica", fontSize=8.8, leading=11)
-    st_cb = ParagraphStyle("cb", parent=st_c, fontName="Helvetica-Bold", textColor=colors.HexColor("#14284a"))
-    st_ch = ParagraphStyle("ch", parent=st_c, fontName="Helvetica-Bold", textColor=colors.white)
+    st_cb = ParagraphStyle("cb", parent=st_c, fontName="Helvetica-Bold", textColor=colors.black)
+    st_ch = ParagraphStyle("ch", parent=st_c, fontName="Helvetica-Bold", textColor=colors.black)
     st_r = ParagraphStyle("r", parent=st_c, alignment=2)
     st_rb = ParagraphStyle("rb", parent=st_cb, alignment=2)
     st_rh = ParagraphStyle("rh", parent=st_ch, alignment=2)
+    st_cc = ParagraphStyle("cc", parent=st_c, alignment=1)
+    st_cch = ParagraphStyle("cch", parent=st_ch, alignment=1)
+    st_ccb = ParagraphStyle("ccb", parent=st_cb, alignment=1)
     ancho = A4[0] - 40 * mm
     total = len(inf["paginas"])
     el = []
@@ -343,13 +499,15 @@ def a_pdf(inf):
                 else:
                     el.append(Spacer(1, 50 * mm))
                 el += [Paragraph(limpio(dato["empresa"]), ParagraphStyle("pe", fontName="Helvetica-Bold", fontSize=28, leading=33, textColor=azul)),
-                       Spacer(1, 4 * mm), Paragraph(limpio(dato["titulo"]), ParagraphStyle("pt", fontName="Helvetica", fontSize=16, textColor=colors.HexColor("#445"))),
-                       Paragraph(limpio(dato["periodo"]), ParagraphStyle("pp", fontName="Helvetica", fontSize=12, textColor=colors.HexColor("#5b6778"), spaceBefore=4)),
+                       Spacer(1, 4 * mm), Paragraph(limpio(dato["titulo"]), ParagraphStyle("pt", fontName="Helvetica", fontSize=16, textColor=colors.HexColor("#222222"))),
+                       Paragraph(limpio(dato["periodo"]), ParagraphStyle("pp", fontName="Helvetica", fontSize=12, textColor=colors.HexColor("#444444"), spaceBefore=4)),
                        Spacer(1, 22 * mm)]
             elif tipo == "h1":
                 el.append(Paragraph(limpio(dato), st_h1))
             elif tipo == "h2":
                 el.append(Paragraph(limpio(dato), st_h2))
+            elif tipo == "nota_t":
+                el.append(Paragraph(limpio(dato).upper(), st_nt))
             elif tipo == "sub":
                 el.append(Paragraph(limpio(dato), st_sub))
             elif tipo == "p":
@@ -372,7 +530,7 @@ def a_pdf(inf):
                 paso = (W - 6) / k
                 w = min(paso * 0.8 / ns, 38)
                 base = 22
-                dr.add(Line(4, base, W, base, strokeColor=colors.HexColor("#9aa5b5")))
+                dr.add(Line(4, base, W, base, strokeColor=colors.black))
                 for i, lab in enumerate(labels):
                     for j, (nom, vals, col) in enumerate(series):
                         h = max(0.0, vals[i]) / mx * (H - base - 22)
@@ -386,16 +544,23 @@ def a_pdf(inf):
                 el.append(dr)
             elif tipo == "table":
                 al = dato["alin"]
-                filas = [[Paragraph(limpio(x), st_rh if a == "r" else st_ch) for x, a in zip(dato["head"], al)]]
-                estilo = [("BACKGROUND", (0, 0), (-1, 0), azul), ("LINEBELOW", (0, 0), (-1, -1), 0.4, colors.HexColor("#dde3ec")),
+                ph = {"l": st_ch, "r": st_rh, "c": st_cch}
+                filas = [[Paragraph(limpio(x), ph[a]) for x, a in zip(dato["head"], al)]]
+                estilo = [("LINEABOVE", (0, 0), (-1, 0), 1.1, colors.black), ("LINEBELOW", (0, 0), (-1, 0), 1.1, colors.black),
+                          ("LINEBELOW", (0, 1), (-1, -1), 0.3, colors.HexColor("#cccccc")),
                           ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 2.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2)]
                 for i, (fila, est) in enumerate(zip(dato["rows"], dato["estilos"]), 1):
                     en = est in TXT_ESTADO
-                    filas.append([Paragraph(limpio(x), (st_rb if en else st_r) if a == "r" else (st_cb if en else st_c)) for x, a in zip(fila, al)])
-                    if en:
-                        estilo.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor(TXT_ESTADO[est])))
+                    pc = {"l": st_cb if en else st_c, "r": st_rb if en else st_r, "c": st_ccb if en else st_cc}
+                    filas.append([Paragraph(limpio(x).replace("      ", "&nbsp;" * 6) if a == "l" else limpio(x), pc[a]) for x, a in zip(fila, al)])
+                    if est == "t":
+                        estilo += [("LINEABOVE", (0, i), (-1, i), 0.9, colors.black), ("LINEBELOW", (0, i), (-1, i), 0.9, colors.black)]
+                    elif est == "s":
+                        estilo.append(("LINEABOVE", (0, i), (-1, i), 0.6, colors.black))
                 nc = len(dato["head"])
-                cw = [ancho * 0.62, ancho * 0.38] if nc == 2 else [ancho * 0.28, ancho * 0.14, ancho * 0.58] if al == ["l", "r", "l"] else [ancho / nc] * nc
+                cw = ([ancho * 0.62, ancho * 0.38] if nc == 2 else [ancho * 0.66, ancho * 0.08, ancho * 0.26] if al == ["l", "c", "r"]
+                      else [ancho * 0.28, ancho * 0.14, ancho * 0.58] if al == ["l", "r", "l"] else [ancho * 0.6, ancho * 0.25, ancho * 0.15] if al == ["l", "r", "r"] and nc == 3 and dato["head"][2] == "%"
+                      else [ancho / nc] * nc)
                 t = Table(filas, colWidths=cw, repeatRows=1)
                 t.setStyle(TableStyle(estilo))
                 el.append(t)
@@ -403,7 +568,7 @@ def a_pdf(inf):
     def pie(canvas, doc):
         canvas.saveState()
         canvas.setFont("Helvetica", 7.5)
-        canvas.setFillColor(colors.HexColor("#8a94a3"))
+        canvas.setFillColor(colors.HexColor("#555555"))
         canvas.drawString(20 * mm, 10 * mm, limpio(inf["titulo"]))
         canvas.drawRightString(A4[0] - 20 * mm, 10 * mm, f"Hoja {doc.page}")
         canvas.restoreState()

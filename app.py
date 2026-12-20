@@ -748,7 +748,7 @@ def pg_eeff(owner, emp, p, docs):
     elif elegido == opciones[2]:
         tabla(cont.balance_comprobacion(df))
     else:
-        st.write("Informe de la empresa en hojas A4: portada, situación financiera, resultados, indicadores, análisis de cuentas "
+        st.write("Informe de la empresa en hojas A4: portada, situación financiera, resultados, notas a los estados financieros, indicadores, análisis de cuentas "
                  "y conclusiones. Elige el periodo arriba y pulsa el botón.")
         if st.button("Generar resumen", type="primary", key="gen_resumen"):
             with st.spinner("Preparando el informe…"):
