@@ -135,11 +135,16 @@ _CSS = """
 .stApp .ci-lema{font-size:17px;color:var(--texto-2);max-width:660px;margin:0}
 .ci-eleccion{text-align:center;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-3);margin:.2rem 0 1rem}
 
+/* las dos cajas con la misma altura y el botón al fondo */
+[data-testid="stHorizontalBlock"]:has(.ci-marca){align-items:stretch!important}
+[data-testid="stColumn"]:has(.ci-marca){display:flex}
+[data-testid="stColumn"]:has(.ci-marca) > [data-testid="stVerticalBlock"]{flex:1;height:100%}
+[data-testid="stColumn"]:has(.ci-marca) [data-testid="stLayoutWrapper"]:has(.ci-marca){flex:1;height:100%}
+[data-testid="stColumn"]:has(.ci-marca) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca){flex:1;height:100%}
 /* cada caja = contenedor con borde que lleva la marca .ci-marca */
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca){background:#fff;border:1px solid var(--borde);border-radius:14px;
-  box-shadow:var(--sombra);padding:.5rem .6rem}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca.ci-dest){border:2px solid var(--primario);box-shadow:0 10px 26px rgba(200,16,46,.14)}
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid="stElementContainer"]:has([data-testid="stButton"]){display:flex;justify-content:center;margin-top:.4rem}
+  box-shadow:var(--sombra);padding:.5rem .6rem;display:flex;flex-direction:column}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid="stElementContainer"]:has([data-testid="stButton"]){display:flex;justify-content:flex-start;margin-top:auto}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid="stButton"]{width:auto}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ci-marca) [data-testid^="stBaseButton"]{border-radius:999px;padding:.7rem 2.2rem;font-size:15.5px;
   box-shadow:0 10px 24px rgba(200,16,46,.28)}
@@ -188,7 +193,7 @@ _CSS = """
 .ci-ok{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--ok);margin-top:auto}
 .ci-ok svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 
-.ci-pasos{list-style:none;margin:.9rem 0 .2rem;padding:0;display:flex;flex-direction:column;gap:8px}
+.ci-pasos{list-style:none;margin:.9rem 0 1.1rem;padding:0;display:flex;flex-direction:column;gap:8px}
 .stApp .ci-pasos li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:var(--texto)}
 .ci-pasos li b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--azul-claro);color:var(--azul);font-size:12px;font-weight:700}
 .ci-dest .ci-pasos li b{background:var(--primario-claro);color:var(--primario)}
@@ -252,7 +257,7 @@ def _caja_simple(listo=True):
     </div>
     <ol class="ci-pasos">
       <li><b>1</b><span>Elige la operación: venta, compra, gasto, planilla y más.</span></li>
-      <li><b>2</b><span>Llena los datos: documento, moneda, tipo de cambio, monto e impuesto.</span></li>
+      <li><b>2</b><span>Llena los datos: documento, moneda, monto e impuesto.</span></li>
       <li><b>3</b><span>La app arma el asiento y tú lo registras.</span></li>
     </ol>"""
 
@@ -261,18 +266,18 @@ def _caja_lector():
     return f"""<div class="ci-marca ci-dest"></div>
     <div class="ci-top"><span class="ci-num">2</span><span class="ci-ico r">{_svg("factura")}</span>
       <div class="ci-tit"><small>Segunda forma</small><h2>Lector de facturas</h2></div></div>
-    <p class="ci-desc">Subes la factura y Claude la lee por ti: identifica el tipo de documento, los importes y propone el asiento.</p>
+    <p class="ci-desc">Subes la factura y la IA la lee por ti: identifica el tipo de documento, los importes y propone el asiento.</p>
     <div class="ci-muestra" aria-hidden="true">
       <div class="ci-mini"><span class="ci-etq">Documento</span>
         <div class="ci-doc"><em>PDF</em><div class="ci-lineas"><b></b><span></span><span class="c"></span></div></div>
-        <span class="ci-lee">{_svg("chispa")}Claude lee el documento</span>
+        <span class="ci-lee">{_svg("chispa")}La IA lee el documento</span>
         <div class="ci-lineas"><span></span><span class="c"></span></div></div>
       <span class="ci-flecha">{_svg("flecha")}</span>
       {_asiento("Asiento propuesto")}
     </div>
     <ol class="ci-pasos">
       <li><b>1</b><span>Sube facturas, boletas, recibos o vouchers (PDF o imagen).</span></li>
-      <li><b>2</b><span>Claude lee cada documento y propone el asiento.</span></li>
+      <li><b>2</b><span>La IA lee cada documento y propone el asiento.</span></li>
       <li><b>3</b><span>Revisas, corriges si hace falta y registras.</span></li>
     </ol>"""
 
@@ -280,8 +285,8 @@ def _caja_lector():
 def inicio(elegir):
     """Página de Inicio con las dos cajas. `elegir("simple" | "lector")` guarda la elección y sigue con el alta."""
     st.markdown(_plano(f"""<div class="ci-cab"><span class="ci-logo">{_svg("logo")}</span>
-      <h1><span class="rojo">RED</span>Contable IA</h1>
-      <p class="ci-lema">Contabilidad automática con Claude. Elige cómo quieres registrar tus operaciones.</p></div>
+      <h1>Laboratorio <span class="rojo">Contable</span></h1>
+      <p class="ci-lema">Contabilidad automática con IA. Elige cómo quieres registrar tus operaciones.</p></div>
       <p class="ci-eleccion">Dos formas de trabajar</p>"""), unsafe_allow_html=True)
     c1, c2 = st.columns(2, gap="large")
     with c1, st.container(border=True):
@@ -291,5 +296,4 @@ def inicio(elegir):
         st.markdown(_plano(_caja_lector()), unsafe_allow_html=True)
         st.button("Usar el lector de facturas →", key="modo_lector", type="primary", on_click=elegir, args=("lector",))
     st.markdown(_plano("""<div class="ci-comun"><strong>Los dos modos usan los mismos reportes:</strong>
-      <i>Libro Diario</i><i>Registro de Compras</i><i>Registro de Ventas</i><i>Impuestos</i><i>Estados financieros</i></div>
-      <p class="ci-nota">Puedes cambiar de modo después en Configuración.</p>"""), unsafe_allow_html=True)
+      <i>Libro Diario</i><i>Registro de Compras</i><i>Registro de Ventas</i><i>Impuestos</i><i>Estados financieros</i></div>"""), unsafe_allow_html=True)

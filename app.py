@@ -19,7 +19,7 @@ import estilo
 import operaciones as ops
 import paises
 
-st.set_page_config(page_title="REDContable IA", layout="wide")
+st.set_page_config(page_title="Laboratorio Contable", layout="wide")
 COOKIE = "contaia_id"
 estilo.aplicar()  # diseño visual (colores, botones, formas) tomado de Laboratorio NIIF
 
@@ -71,7 +71,7 @@ def normalizar_id(texto):
     return re.sub(r"[^0-9A-Z]", "", (texto or "").upper())
 
 
-MARCA = '<span style="color:#c8102e">RED</span>Contable IA'
+MARCA = 'Laboratorio <span style="color:#c8102e">Contable</span>'
 
 
 def procesar_logo(archivo):

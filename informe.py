@@ -61,7 +61,7 @@ def construir(emp, p, docs, per, s):
         ("bullets", ["Estado de Situación Financiera", "Estado de Resultados", "Indicadores y evolución mensual",
                      "Análisis de cuentas: por cobrar y por pagar", "Otras cuentas principales",
                      "Resumen y conclusiones de la situación de la empresa"]),
-        ("nota", "Informe elaborado automáticamente con los asientos registrados en REDContable IA. Es una herramienta de apoyo: "
+        ("nota", "Informe elaborado automáticamente con los asientos registrados en Laboratorio Contable. Es una herramienta de apoyo: "
                  "las cifras y conclusiones deben ser revisadas por tu contador antes de usarse en trámites oficiales."),
     ])
 
@@ -410,7 +410,7 @@ def a_pdf(inf):
 
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=18 * mm,
-                      title=limpio(inf["titulo"]), author="REDContable IA").build(el, onFirstPage=pie, onLaterPages=pie)
+                      title=limpio(inf["titulo"]), author="Laboratorio Contable").build(el, onFirstPage=pie, onLaterPages=pie)
     return buf.getvalue()
 
 
